@@ -56,9 +56,19 @@
 
 2. 훈련/평가 end-to-end 골격을 먼저 설정하고, 기준 성능을 측정하기(Set up the end-to-end training/evaluation skeleton + get dumb baselines)
 * 이제 data도 이해했으니, 우리는 완전 최고의 multi-scale ASPP FPN ResNet에 다다랐고, 이 굉장한 model를 훈련시킬수 있을까요? 당연히 아니다. 그것은 고통스러운 과장입니다. 우리의 다음 과정은 전체 훈련(training) + 평가(evaluation) 골력을 설정하고, 여러 종류의 실험을 통하여 정확성에 대한 신뢰를 획득하는 것이다. 이 단계에서는 어떻게든 망칠수 없는 간단한 model을 선택하는 것이 좋다. 예를들면, 선형 분류기나 매우 작은 ConvNet 같은... 우리는 이것을 훈련하고, loss를 시각화하고, 정확도와 같은 선능 측정을 하고, model로 예측을 하고, 그리고 그 과정에서 명백한 가설로 일련의 실험을 실행한다.
-
-3. 과적합(Overfit)
-
+이 과정의 tip과 trick:
+  + Random seed를 고정(fix random seed)
+    - Code를 두번 실행할 때 항상 고정된 random seed 사용은 동일한 출력을 보장함, 이는 변동 요인를 제거하고 제정신을 유지하도록 도와줌 
+  + 단순화(simplify)
+    - 불필요한 치장은 무력하 해라. 예를들어, 이 과정에서는 data augmentation을 명확히 꺼놓는다. Data augmentation은 후에 우리가 포함시킬 정규화 정책(regularization strategy)이지만, 핸재서는 멍청한 bug를 만들어낼 또 다른 기회일 뿐이다.
+  + 평가(eval)시 중요한 숫자 추가(add significant digits to your eval)
+    - test loss를 plot할때 전체(큰) test set에 대해서 평가를 실행해라. Batch에 대해서 test loss를 plot하고, tensorboard에서 이를 부드럽게 만드는 것에 의존하지 마라. 우리는 정확성을 추구하며, 제정신을 유지하기 위해 시간을 기꺼이 포기해야 한다.
+  + 초기화시 loss를 검증(verify loss @ init)
+    - 당신의 loss가 정확한 loss값에서 시작하도록 검증해라. 예를들어, 마지막 layer를 정확하게 초기화했다면, 촤기화시 softmax의 -log(1/n_classes)를 측정해야 한다. L2 regression이나 huber loss등에 대해서도 동일한 기본값을 도출할 수 있다.
+  + 초기화를 잘(init well)
+    - 마지막 layer의 가중치를 정확히 초기화하라. 예를들어, 만약 평균이 50인 일부 값들을 회귀하고 있다면, 마지막 편향을 50으로 초기하해라. 만약 긍정:부정이 1:10 비율의 불균형 dataset를 가지고 있다면, 초기화시 신경망이 0.1의 가능성을 예측할 수 있도록 logit에 편향을 설정해라. 이를 정확하게 설정하면 수렴 속도가 빨라지고, 최초 몇번의 반복에서 신경망이 기본적으로 단지 편향을 학습하는 hocky stick loss 곡선이 제거될 것이다.
+  + 인간 기준선(human baseline)
+    - loss보다는 인간이 해석하고 check할 수 있는 성능지표를 monitoring하라(예를들어 정확도). 가능할때마다 자신의(인간) 정확도를 평가하고 그것과 비교하라. 대안으로는 test data에 두번 주석을 달아서 각 예제를 하나는 예측으로서 주석을 다른 하나는 실제값으로 주석을 달아 취급하는 것이다.
 4. 정규화(Regularize)
 
 5. 튜닝(tune)
