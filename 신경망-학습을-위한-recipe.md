@@ -1,5 +1,5 @@
 # 신경망 학습을 위한 recipe
-1. 신경망 학습은 leaky 추상적이다.
+1. 신경망 학습은 약간만 추상적이다.
 * 많은 library와 framework가 약 30줄 정도의 놀라운 code로 실행하면 당신의 문제를 바로 해결할 수 있을것 같은 (잘못된)느낌은 준다
 <pre>
 <code>
@@ -7,14 +7,55 @@
 >>> model = SuperCrossValidator(SuperDuper.fit, your_data, ResNet50, SGDOptimizer)
 </code>
 </pre>
-이 library와 예제는 아래 requests library처럼 표준 S/W 처럼 깔끔한 API와 추상화를 할 수 있는 것 같은 인상을 줌
+* 이 library와 예제는 아래 requests library처럼 표준 S/W 처럼 깔끔한 API와 추상화를 할 수 있는 것 같은 인상을 줌
 ```
 >>> r = requests.get('https://api.github.com/user', auth={'user, 'pass'})
 >>> r.status_code
 200
 ```
-멋지다!. 용기있는 개발자는 query string, urls, GET/POST requests, HTTP connections, 기타등등을 이해해야하는 부담을 감수하고 몇줄의 code뒤의 복잡성을 숨겼음. 
-우리가 익숙하고 기대하는 방식임. 
-불행하게도, 신경망은 이와 같지 않음
+* 멋지다!. 용기있는 개발자는 query string, urls, GET/POST requests, HTTP connections, 기타등등을 이해해야하는 부담을 감수하고 몇줄의 code뒤의 복잡성을 숨겼음. 
+* 우리가 익숙하고 기대하는 방식임. 
+* 불행하게도, 신경망은 이와 같지 않음
+* 바로 사용할 수 있는 그런 기술이 아님
+* 저자는 [Yes you should understand backprop](https://medium.com/@karpathy/yes-you-should-understand-backprop-e2f06eab496b)에서 backpropagation을 누수 추상화(leaky abstraction)이라 부르며 이를 설명하였고, 불행히도 상황을 더 심각함
+* Backprop + SGD가 마법처럼 당신읠 network를 동작하게 하진 않음, Batch norm이 마법처럼 network를 빠르게 수렴하게 하지 않음
+* RNN은 마법처럼 text를 바로 plug in하게 하지 않음
+* 그리고 문제를 RL(강화학습)으로 공식화 할 수 있다고 해서 꼭 그렇게 해야하는 것도 아님
+* 만약 당신이 이런것들이 어떻게 동작하는지 이해하지 못하고 사용할 수 있다고 주장한다면, 당신을 실패할 것임
+
 
 2. 신경망 학습은 서서히 실패한다.
+* Code를 잘못 작성하거나, 구성을 잘못하면 종종 예외가 발생함.
+* String에 integer를 연결하거나, 어떤 함수가 오직 3개의 인자를 받거나, import가 실패하거나, key가 존재하지 않거나, 두개 list의 element수가 같지 않거나 한 경우
+* 추가적으로 특정 기능을 위한 unit test 생성은 가능함
+* 이것은 단지 신경망을 학습할때 접할 수 있음
+* 문벅적으로 모든것이 정확하더라도, 모든 것이 적합하게 놓여지지 않는다면, 이는 정말로 말하기가 어려움
+* error 발생 가능성은 크고, 논리적이고(구문적과 받대되는), unit test는 어려움이 있음
+* 예를들어, data augumentation에서 image 좌우를 flip할때 label을 flip을 잊었다고 해보자. 당신의 신경망은 내부적으로 flip된 image들을 발견하고, 좌우 flip를 추론할 수 있기 때문에 충격적이게도 잘 구동된다.
+* 또는 당신의 autoregressive model은 off-by-one bug로 인해 예측값을 입력값으로 취할수 도 있음
+* 또는 gradient를 clip하는 대신, loss를 clip하면 훈련 중에 이상치(outlier) 예제가 무시될 수 도 있음
+* 또는 가중치를 사전학습 model로부터 초기화하고, original 평균값을 사용하지 않을 수 도 있음
+* 또는 정규화 강도, 학습률, decay rate, model size등을 잘못 설정할 수도 있음
+* 그러므로, 당신이 운이 좋다면, 당신의 잘못 설정된 신경망이 exception을 발생할 것임
+* 대부분의 경우는 잘못된 방향으로 서서히 학습됨!!!
+* 결과적으로 **"빠르고 명렬한(fast and furious)한 신경망 학습 방법은 동작하지 않고, 고통으로 이끌 것임"**
+* 이제, 고통은 신경망이 잘 학습되게 만들기 위한 위한 완벽히 자연스러운 부분이지만 철처하고, 방어적이고, 편집증적이며, 기본적로 가능한 모든 것을 시각화하 데 집착함으로서 완화될 수 있다.
+* 저자의 경험에 따르면 **deep learning의 성공과 가장 밀접한 관련이 있는 자질은 인내심과 세부사항에 대한 관심이다.**
+
+## The recipe
+* 위 두가지 사실에 비추어, 새로운 문제에 신경망을 적용할때 따르는 특정 process를 개발함. 위 두가지 법칙을 진지하게 받아들였음
+* 특히, 단순한 것에서 복잡한 것으로 만들면서, 매 단계마다 어떤 것이 발생하고, 실험이나 조사로 issue를 검증한느 방식으로 가설을 견고하게 만들것임
+* 우리가 매우 열심히 방지하려는 것은 영원히 발견할 수 없는 bug는, 오설정(misconfiguration)과 연관된 미검증된 복잡성이 한번에 도입되는 것임
+* 신경망 code를 작성하는 것이 훈련하는 것과 같다면, 매우 작은 학습률과 추측을 사용하고, 전체 반복 후 full test set를 evaluate하기 원할 것임
+1. Data와 하나 되기(Become one with the data)
+* 신경망을 훈련하기 위한 첫 단계는 신경망 code를 일절 건드리지말고, 대신 온전히 data를 검사하는 것에서 시작함
+* 저자는 이 단계는 매우 중요함. 몇 천개의 예제를 scanning하고, data 분포를 이해하고, pattern을 찾는데 매우 많은 시간을 보내는 것을 좋아함. 운이 좋게도 당신의 뇌는 이것에 매우 적합함. 중복된 예제를 발견하거나 손상된 image와 label을 찾음. data 불균형과 편향을 찾음. 전형적으로 data 분류를 위한 process에 좀 더 주의를 기울이 것이며, 이것은 결국 우리가 탐험해야할 architecture종류에 힌트를 줌. 예를들어, local feature들이 충분한가?, global context가 필요한가?, 얼마나 많은 변수들이 있고, 그것의 형태는? 어떤 변수들이 가짜이며 사전처리 되어야하는가? 공간적인 문제인가 또는 평균 pooling을 산출해야하는가? 얼마나 많은 상세 문제들이 있고, image들을 얼마나 down sampling해야하는가? label에 얼마나 많은 noise가 있는가?
+* 추가적으로, 신경망은 당신의 data에 대해 효과적으로 압축되고, compile되었기 때문에, 신경망이 잘못 예측한 것과 이것이 어디로부터 왔는지 알수가 있다.
+* 만약 당신의 신경망 예측이 원래 data와 일관성이 없으면, 뭔가 잘못된 것이다.
+* Data에 대한 품질적인 감을 가지고 되면, search/filter/sort와 같은 당신이 생각할 수 있는 어떤 것(예를들어, label의 type, 주석의 size, 주석의 개수 등과 같은)이라도 간단한 code를 작성하고, 그것들의 분포와 outlier(이상치)을 축을 따라 시각해 보는것은 좋은 생각이다. 이상치는 특히 거의 항상 data 품질이나 전처리 bug로 인해 발견됨.
+2. 훈련/평가 end-to-end 골격을 먼저 설정하고, 기준 성능을 측정하기(Set up the end-to-end training/evaluation skeleton + get dumb baselines)
+3. 과적합(Overfit)
+4. 정규화(Regularize)
+5. 튜닝(tune)
+6. 쥐어짜기(Squeeze out the juice)
+### Conclusion
