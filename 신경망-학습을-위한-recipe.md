@@ -53,9 +53,16 @@
 * 추가적으로, 신경망은 당신의 data에 대해 효과적으로 압축되고, compile되었기 때문에, 신경망이 잘못 예측한 것과 이것이 어디로부터 왔는지 알수가 있다.
 * 만약 당신의 신경망 예측이 원래 data와 일관성이 없으면, 뭔가 잘못된 것이다.
 * Data에 대한 품질적인 감을 가지고 되면, search/filter/sort와 같은 당신이 생각할 수 있는 어떤 것(예를들어, label의 type, 주석의 size, 주석의 개수 등과 같은)이라도 간단한 code를 작성하고, 그것들의 분포와 outlier(이상치)을 축을 따라 시각해 보는것은 좋은 생각이다. 이상치는 특히 거의 항상 data 품질이나 전처리 bug로 인해 발견됨.
+
 2. 훈련/평가 end-to-end 골격을 먼저 설정하고, 기준 성능을 측정하기(Set up the end-to-end training/evaluation skeleton + get dumb baselines)
+* 이제 data도 이해했으니, 우리는 완전 최고의 multi-scale ASPP FPN ResNet에 다다랐고, 이 굉장한 model를 훈련시킬수 있을까요? 당연히 아니다. 그것은 고통스러운 과장입니다. 우리의 다음 과정은 전체 훈련(training) + 평가(evaluation) 골력을 설정하고, 여러 종류의 실험을 통하여 정확성에 대한 신뢰를 획득하는 것이다. 이 단계에서는 어떻게든 망칠수 없는 간단한 model을 선택하는 것이 좋다. 예를들면, 선형 분류기나 매우 작은 ConvNet 같은... 우리는 이것을 훈련하고, loss를 시각화하고, 정확도와 같은 선능 측정을 하고, model로 예측을 하고, 그리고 그 과정에서 명백한 가설로 일련의 실험을 실행한다.
+
 3. 과적합(Overfit)
+
 4. 정규화(Regularize)
+
 5. 튜닝(tune)
+
 6. 쥐어짜기(Squeeze out the juice)
+
 ### Conclusion
