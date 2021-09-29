@@ -129,7 +129,26 @@ Tip & tricks:
 * 마지막으로 당신의 신경망이 의미있는 분류기라는 추가적인 확신을 얻기위해, 신경망의 첫번째 layer 가중치값을 시각화하고, 의미있는 멋진 모서리(edges)를 얻는 것을 선호한다. 만약 첫번째 filter가 noise처럼 보인다면, 뭔가 꺼져있을 수도 있다. 유사하게, 신경망내의 활성값들(activations)이 때때로 이상한 요소를 표시하고, 문제에 대한 힌드를 제공한다.
 
 5. 튜닝(tune)
+* 이제 당신은 dataset과 함께 낮은 검증 loss를 달성하기 위해서 architecture를 위한 광범위한 model 공간을 탐색하는  "loop 안에"에 있어야 한다. 
+
+Tip and tricks:
+   + Grid 검색보다는 random search(random over grid search.)
+     - 동시에 많은 hyperparameter에 대한 tuning은 grid검색을 사용하여 모든 설정의 포함하도록 하는게 매혹적으로 들리겠지만, [대신에 random 검색 사용하는게 최고](http://jmlr.csail.mit.edu/papers/volume13/bergstra12a/bergstra12a.pdf)라는 것은 명심해야한다. 직관적으로, 이것은 신경망이 빈번하게 몇몇의 parameter에 민감하기 때문이다. 한계내에서, parameter <b>a</b>가 중요하지만 <b>b</b>를 변경해도 효과가 없는 경우, 몇몇의 지점에서 여러번 더 철저하게 <b>a</b>를 sampling하는 것이 좋다.
+   + hyper-parameter 최적화(hyper-parameter optimization)
+     - 주위에 많은 bayesian hyper-parameter 최적화 toolbox가 있지만, 개인적인 경험으로는 model의 멋지고 넓은 공가을 탐색하기 위한 SOTA(State Of The Art) 접근법은 intern은 사용하는 것이다. 농담이다!
 
 6. 쥐어짜기(Squeeze out the juice)
+* 일단 최고의 architecture type과 hyper-parameter를 찾았다면, system의 최고의 성능을 얻어내기 위한 몇가지 trick이 있다. 
+   + 앙상블(ensembles)
+     - ensemble은 무엇이든 2%정도 정확도 향상을 얻을수 있는 보장된 방법이다. test시 계산을 할 여유가 없다면 [어둠의 지식](https://arxiv.org/abs/1503.02531)을 사용하여 ensemble을 증류(disitil)하는 것을 살펴보아라
+   + 지속적인 훈련(leave it training)
+     - 검증 loss가 평준화 되는 것처럼 보이면 사람들은 종종 훈련 중단에 대한 유혹을 받게된다. 경험상 신경망은 직관적이지 않은 긴 시간동안 훈련을 지속한다. 실수로 겨울 방학동안 model을 훈련시켜져, 1월에 돌아왔을때 SOTA를 달성했다.
 
 ### Conclusion
+일단 당신이 여기에 있다면, 당신은 성공을 위한 모든 재료를 가지게 될 것이다. 기술, dataset, 문제에 대한 깊은 이해를 가지고 있고, 전체적인 훈련/평가 infra structure를 구축하였으며, 높은 신뢰성의 정확도를 달성하였고, 각 단계에서 예측한 방식으로 성능을 향상하면서 점점 더 복잡해지는 model을 탐색하였다. 이제 많은 논문을 읽을, 많은 실험을 하면서, SOTA결과를 얻을 준비가 되었다. 행운을 빌겠다.
+
+
+***
+
+#### 참조
+* [A Recipe for Training Neural Networks](http://karpathy.github.io/2019/04/25/recipe/?fbclid=IwAR0gAr4l9jzXZ5uXS38RfSeFigaO0Dzu3laoQVURng-ETAx43HUJyFqB0qk)
