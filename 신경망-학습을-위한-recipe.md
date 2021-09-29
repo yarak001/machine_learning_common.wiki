@@ -57,7 +57,7 @@
 2. 훈련/평가 end-to-end 골격을 먼저 설정하고, 기준 성능을 측정하기(Set up the end-to-end training/evaluation skeleton + get dumb baselines)
 * 이제 data도 이해했으니, 우리는 완전 최고의 multi-scale ASPP FPN ResNet에 다다랐고, 이 굉장한 model를 훈련시킬수 있을까요? 당연히 아니다. 그것은 고통스러운 과장입니다. 우리의 다음 과정은 전체 훈련(training) + 평가(evaluation) 골력을 설정하고, 여러 종류의 실험을 통하여 정확성에 대한 신뢰를 획득하는 것이다. 이 단계에서는 어떻게든 망칠수 없는 간단한 model을 선택하는 것이 좋다. 예를들면, 선형 분류기나 매우 작은 ConvNet 같은... 우리는 이것을 훈련하고, loss를 시각화하고, 정확도와 같은 선능 측정을 하고, model로 예측을 하고, 그리고 그 과정에서 명백한 가설로 일련의 실험을 실행한다.
 
-Tip & tricks:
+* Tip & tricks:
   + Random seed를 고정(fix random seed)
     - Code를 두번 실행할 때 항상 고정된 random seed 사용은 동일한 출력을 보장함, 이는 변동 요인를 제거하고 제정신을 유지하도록 도와줌 
   + 단순화(simplify)
@@ -88,7 +88,7 @@ Tip & tricks:
 * 이 단계에서 우리는 dataset에 잘 이해하고 있으며, 전체 동작하는 훈련+평가 pipeline을 가지고 있다. 주어진 어떤 model에 대해서도 우리는 (반복적으로) 신뢰할 수 있는 지표를 계산할 수 있다. 또한 입력 독립적인 기준에 대한 성능, 몇몇의 엉뚱한 기준에 대한 성능(우리는 이것들은 이겨낼 것이다.)으로 무장했으며, 인간의 성능(여기에 도달하길 바라는)에 대한 개략적인 감을 가지고 있다. 이제 이 단계는 좋은 model을 대한 반복적인 설정이다.
 * 좋은 model을 찾기위한 접근법에는 두 단계이다. 첫째는, 과적합 할 수 있는(다시말해, 훈련 loss에 중점을 둔) 충분히 큰 model을 가지고, 이를 적절하게 규제하는 것(검증 loss를 향상시키는 대신 훈련 loss를 포기하는)이다. 이 두 단계를 선호하는 이유는 만약 어떤 model을 가지고도 더 이상 낮은 error율에 도달할 수 없는 경우, 이를 통해 issue, bug, 오설정들을 알아낼 수 있기 때문이다. 
 
-Tip & tricks:
+* Tip & tricks:
   + model을 선택하라(picking a model.)
     - 좋은 훈련 loss에 도달하기 위해서 data에 적합한 구조를 선택하기 원할 것이다. 이때 첫번째 조언은 <b>영웅이 되지 마라(Don't be a hero)</b>. 신경망 도구상자에서 어떤 이들에게 의미가 있는 다양한 이국적인 구조에서 신경망 도구상자의 lego block을 쌓은데 창의적이고 미친듯 열정적인 사람들이 있다. Project 초기단계에서의 이런 유혹은 강하게 이겨내라. 간단하게 가장 연관된 논문을 찾고, 좋은 성능을 낼 수 있는 가장 간단한 구조를 복사/붙여넣기 할 것을 조언한다. 예를들어, image 분류를 하고 있다면, 영웅이 되지말고, 단지 ResNet-50 code를 복사/붙여넣기하여 실행해라. 이후 얼마든지 customization을 할 수 있다.
   + adam이 안전하다(adam is safe.)
@@ -100,7 +100,7 @@ Tip & tricks:
 
 4. 규제(Regularize)
 이상적으로는 현재 우리는 훈련 set을 학습한(fitting)한 거대한 model을 가지고 있다. 이제 이를 규제하고, 학습 정확도를 포기하고 검증 정확도를 얻을 때이다.
-Tip & tricks:
+* Tip & tricks:
    + 더 많은 data를 모아라(get more data.)
      - 첫째로, 어떤 경우든 model을 규제하기 위해서 가장 좋은 방법은 좀더 많은 실제 훈련 data를 제공하는 것이다. 좀 더 많은 data 수집이 가능한데 작은 dataset으로 끝까지 쥐어짜는 것은 많은 노력을 소모하는 흔한 실수이다. 더 많은 data를 추가하는 것이 잘 구성된 신경망을 거의 무한정 성능을 단조롭게 개선할 수 있는 유일한 보장된 방법이다. 다른 방법은 (당신이 여유가 있다면) ensemble이지만 5개 이후 model부터 최고 성능을 냅니다.
    + data 증식하라(data augment)
@@ -131,7 +131,7 @@ Tip & tricks:
 5. 튜닝(tune)
 * 이제 당신은 dataset과 함께 낮은 검증 loss를 달성하기 위해서 architecture를 위한 광범위한 model 공간을 탐색하는  "loop 안에"에 있어야 한다. 
 
-Tip and tricks:
+* Tip and tricks:
    + Grid 검색보다는 random search(random over grid search.)
      - 동시에 많은 hyperparameter에 대한 tuning은 grid검색을 사용하여 모든 설정의 포함하도록 하는게 매혹적으로 들리겠지만, [대신에 random 검색 사용하는게 최고](http://jmlr.csail.mit.edu/papers/volume13/bergstra12a/bergstra12a.pdf)라는 것은 명심해야한다. 직관적으로, 이것은 신경망이 빈번하게 몇몇의 parameter에 민감하기 때문이다. 한계내에서, parameter <b>a</b>가 중요하지만 <b>b</b>를 변경해도 효과가 없는 경우, 몇몇의 지점에서 여러번 더 철저하게 <b>a</b>를 sampling하는 것이 좋다.
    + hyper-parameter 최적화(hyper-parameter optimization)
