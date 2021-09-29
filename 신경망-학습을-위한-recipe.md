@@ -35,7 +35,7 @@
 * 또는 당신의 autoregressive model은 off-by-one bug로 인해 예측값을 입력값으로 취할수 도 있음
 * 또는 gradient를 clip하는 대신, loss를 clip하면 훈련 중에 이상치(outlier) 예제가 무시될 수 도 있음
 * 또는 가중치를 사전학습 model로부터 초기화하고, original 평균값을 사용하지 않을 수 도 있음
-* 또는 정규화 강도, 학습률, decay rate, model size등을 잘못 설정할 수도 있음
+* 또는 규제(regularization)강도, 학습률, decay rate, model size등을 잘못 설정할 수도 있음
 * 그러므로, 당신이 운이 좋다면, 당신의 잘못 설정된 신경망이 exception을 발생할 것임
 * 대부분의 경우는 잘못된 방향으로 서서히 학습됨!!!
 * 결과적으로 **"빠르고 명렬한(fast and furious)한 신경망 학습 방법은 동작하지 않고, 고통으로 이끌 것임"**
@@ -61,7 +61,7 @@ Tip & tricks:
   + Random seed를 고정(fix random seed)
     - Code를 두번 실행할 때 항상 고정된 random seed 사용은 동일한 출력을 보장함, 이는 변동 요인를 제거하고 제정신을 유지하도록 도와줌 
   + 단순화(simplify)
-    - 불필요한 치장은 무력하 해라. 예를들어, 이 과정에서는 data augmentation을 명확히 꺼놓는다. Data augmentation은 후에 우리가 포함시킬 정규화 정책(regularization strategy)이지만, 핸재서는 멍청한 bug를 만들어낼 또 다른 기회일 뿐이다.
+    - 불필요한 치장은 무력하 해라. 예를들어, 이 과정에서는 data augmentation을 명확히 꺼놓는다. Data augmentation은 후에 우리가 포함시킬 규제(regularization)정책(regularization strategy)이지만, 핸재서는 멍청한 bug를 만들어낼 또 다른 기회일 뿐이다.
   + 평가(eval)시 중요한 숫자 추가(add significant digits to your eval)
     - test loss를 plot할때 전체(큰) test set에 대해서 평가를 실행해라. Batch에 대해서 test loss를 plot하고, tensorboard에서 이를 부드럽게 만드는 것에 의존하지 마라. 우리는 정확성을 추구하며, 제정신을 유지하기 위해 시간을 기꺼이 포기해야 한다.
   + 초기화시 loss를 검증(verify loss @ init)
@@ -86,7 +86,7 @@ Tip & tricks:
      - 이것은 매우 일반적인 coding tip이지만, 밑바닥부터 연관된 기능을 구현함으로써 bug를 만들어내는 사람은 볼 수 있다. 지금바로 할 수 있는 명확한 기능을 작성하여 구동한 후, 향후 이를 동일한 결과를 만들어 낼 수 있도록 일반화하는 것을 선호한다. 전체 loop구조의 code를 먼저 만들고, 한번에 한단계씩 vector화 code할때도 이를 많이 적용한다.
 3. 과적합(Overfit)
 * 이 단계에서 우리는 dataset에 잘 이해하고 있으며, 전체 동작하는 훈련+평가 pipeline을 가지고 있다. 주어진 어떤 model에 대해서도 우리는 (반복적으로) 신뢰할 수 있는 지표를 계산할 수 있다. 또한 입력 독립적인 기준에 대한 성능, 몇몇의 엉뚱한 기준에 대한 성능(우리는 이것들은 이겨낼 것이다.)으로 무장했으며, 인간의 성능(여기에 도달하길 바라는)에 대한 개략적인 감을 가지고 있다. 이제 이 단계는 좋은 model을 대한 반복적인 설정이다.
-* 좋은 model을 찾기위한 접근법에는 두 단계이다. 첫째는, 과적합 할 수 있는(다시말해, 훈련 loss에 중점을 둔) 충분히 큰 model을 가지고, 이를 적절하게 정규화하는 것(검증 loss를 향상시키는 대신 훈련 loss를 포기하는)이다. 이 두 단계를 선호하는 이유는 만약 어떤 model을 가지고도 더 이상 낮은 error율에 도달할 수 없는 경우, 이를 통해 issue, bug, 오설정들을 알아낼 수 있기 때문이다. 
+* 좋은 model을 찾기위한 접근법에는 두 단계이다. 첫째는, 과적합 할 수 있는(다시말해, 훈련 loss에 중점을 둔) 충분히 큰 model을 가지고, 이를 적절하게 규제하는 것(검증 loss를 향상시키는 대신 훈련 loss를 포기하는)이다. 이 두 단계를 선호하는 이유는 만약 어떤 model을 가지고도 더 이상 낮은 error율에 도달할 수 없는 경우, 이를 통해 issue, bug, 오설정들을 알아낼 수 있기 때문이다. 
 
 Tip & tricks:
   + model을 선택하라(picking a model.)
@@ -96,9 +96,38 @@ Tip & tricks:
   + 한번에 하나씩 복잡화하라(complexify only one at a time.)
     - 만약 당신의 분류기에 개선할 것이 여러것이 있다면, 매번 기대했던 것처럼 성능이 개선되는 것을 확인하면서 한개씩 연결하라. 처음에 모든것을 model에 쑤셔넣지는 말아라. 복잡성을 구축하는 다른 방법은 예를들어, 처음에는 작은 image르 사용하고 이후 더 큰 image를 사용하는 것이다.
   + 학습률 감소 기본값을 신뢰하지 마라(do not trust learning rate decay default.)
-    - 만약 다른 domain을 code를 재사용하는 경우, 항상 학습률 감소에 주의해야한다. 
-4. 정규화(Regularize)
-   
+    - 만약 다른 domain을 code를 재사용하는 경우, 항상 학습률 감소에 주의해야한다. 다른 문제에 다른 감소를 사용하기 원할뿐만 아니라, 더 나쁜 것은 일반적인 구현에서 현재 epoch 번호에 기반하며 schedule 될 것이며, 이는 단순히 dataset의 크기에 따라 크게 달라질 수 있다. 예를들어, ImageNet은 epoch 30에 1/10으로 감소한다. ImageNet을 훈련시키고 있지 않다면, 거의 확실히 이를 원하지 않을 것이다. 주의를 기울이고 있지 않으면 당신의 code는 비밀리에 학습률이 너무 일찍 0으로 감소하여 model이 수렴되지 않게 할 것이다. 업무에서 전체적으로 항상 학습률 감소를 꺼놓고(contant LR사용), 감쇠값을 가장 마지막에 tuning한다.
+
+4. 규제(Regularize)
+이상적으로는 현재 우리는 훈련 set을 학습한(fitting)한 거대한 model을 가지고 있다. 이제 이를 규제하고, 학습 정확도를 포기하고 검증 정확도를 얻을 때이다.
+Tip & tricks:
+   + 더 많은 data를 모아라(get more data.)
+     - 첫째로, 어떤 경우든 model을 규제하기 위해서 가장 좋은 방법은 좀더 많은 실제 훈련 data를 제공하는 것이다. 좀 더 많은 data 수집이 가능한데 작은 dataset으로 끝까지 쥐어짜는 것은 많은 노력을 소모하는 흔한 실수이다. 더 많은 data를 추가하는 것이 잘 구성된 신경망을 거의 무한정 성능을 단조롭게 개선할 수 있는 유일한 보장된 방법이다. 다른 방법은 (당신이 여유가 있다면) ensemble이지만 5개 이후 model부터 최고 성능을 냅니다.
+   + data 증식하라(data augment)
+     - 다음으로 실 data에 가장 좋은 것은 반쪽짜리 가짜 data를 입니다. 더 공격적으로 data 증식을 해보아라.
+   + 창의적이 증식(creative augmentation.)
+     - 반쪽짜리 가짜 data를 만들수 없으면, 완전한 가짜 data를 만들어라. dataset를 확장할 수 있는 창의적인 방법들이 있다. 예를들어, [domain randomization](https://openai.com/blog/learning-dexterity/), [simulation](http://vladlen.info/publications/playing-data-ground-truth-computer-games/)사용, 화면에 data를 삽입하느 것과 같은 명리한 [hybrids](http://vladlen.info/publications/playing-data-ground-truth-computer-games/), 또는 GAN이 있다.
+   + 사전학습(pretrain)
+     - 이미 충분한 양의 data가 있더라도 가능하면 사전 훈련된 신경망을 사용하는 것이 나쁠 일은 거의 없다.
+   + 지도학습을 고수하라(stick with supervised learning.)
+     - 비지도식 사전학습에 현혹되지 마라. 2008년도의 blog글과 다르게, 현재의 computer vision에서 좋은 결과가 보고된 경우는 없다(BERT류와 같은 NLP에는 잘 맞는다 하더라도, text의 신중한 특성과 높은 noise 비율에 대한 신호로 인할 가능성이 높다.)
+   + 입력 차원을 줄여라(smaller input dimensionality.)
+     - 비논리적인 징조가 있는 feature는 제거하라. dataset이 작다면, 비논리적인 입력은 과적합을 만드는 또 다른 요소일 뿐이다. 유사하게, 저수준의 세부사항이 그다지 중요하지 않은 경우 더 작은 image를 사용하라.
+   + model size를 줄여라(smaller model size.)
+     - 많은 경우 model size를 줄이기 위해 domain 지식 제약(constraint)를 사용할 수 있다. 예를들어, ImageNet상단에 완전 연결층을 사용하는 것이 trend이기는 하지만, 간단한 average pooling으로 교체하여 처리시 많은 양의 parameter를 제거할 수 있다. 
+   + batch size를 감소시켜라(decrease the batch size.)
+     - batch norm의 정규화로 인해 어떻게 보면 더 작은 batch size가 강한 규제과 연관될 수 있다. 
+   + drop
+     - dropout을 추가하라. ConvNet은 dropout2d(spatial dropout) 을 사용하라. batch nomarlization에서 dropout은 [제대로 동작하지 않을수 있기](https://arxiv.org/abs/1801.05134) 때문에 신중하게 사용해야한다. 이는 배치 경험적인 평균/분산이 전체 평균/분산 verion보다 더 적합하기 때문에 scale과 offset이 batch에 좀 더 흔들리기(wiggle) 때문이다.
+   + 가중치 감소(weight decay)
+     - 가중치 감소 penalty를 증가시켜라
+   + 조기종료(early stopping)
+     - 축정된 검증 loss를 기반으로 model이 막 과적합 되려고 할때 훈련을 멈춰라. 
+   + 더 큰 model을 시도하라(try a large model.)
+     - 조기종료 뒤에 이것을 마지막으로 언급하지만, 더 큰 model은 결국에 좀 더 과적합하게 되지만 이 model의 "조기종료 된" 성능은 종종 더 작은 model보다 좋다는 것을 몇 번 경험했다. 
+
+* 마지막으로 당신의 신경망이 의미있는 분류기라는 추가적인 확신을 얻기위해, 신경망의 첫번째 layer 가중치값을 시각화하고, 의미있는 멋진 모서리(edges)를 얻는 것을 선호한다. 만약 첫번째 filter가 noise처럼 보인다면, 뭔가 꺼져있을 수도 있다. 유사하게, 신경망내의 활성값들(activations)이 때때로 이상한 요소를 표시하고, 문제에 대한 힌드를 제공한다.
+
 5. 튜닝(tune)
 
 6. 쥐어짜기(Squeeze out the juice)
