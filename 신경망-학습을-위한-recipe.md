@@ -55,7 +55,7 @@
 * Data에 대한 품질적인 감을 가지고 되면, search/filter/sort와 같은 당신이 생각할 수 있는 어떤 것(예를들어, label의 type, 주석의 size, 주석의 개수 등과 같은)이라도 간단한 code를 작성하고, 그것들의 분포와 outlier(이상치)을 축을 따라 시각해 보는것은 좋은 생각이다. 이상치는 특히 거의 항상 data 품질이나 전처리 bug로 인해 발견됨.
 
 2. 훈련/평가 end-to-end 골격을 먼저 설정하고, 기준 성능을 측정하기(Set up the end-to-end training/evaluation skeleton + get dumb baselines)
-* 이제 data도 이해했으니, 우리는 완전 최고의 multi-scale ASPP FPN ResNet에 다다랐고, 이 굉장한 model를 훈련시킬수 있을까요? 당연히 아니다. 그것은 고통스러운 과장입니다. 우리의 다음 과정은 전체 훈련(training) + 평가(evaluation) 골력을 설정하고, 여러 종류의 실험을 통하여 정확성에 대한 신뢰를 획득하는 것이다. 이 단계에서는 어떻게든 망칠수 없는 간단한 model을 선택하는 것이 좋다. 예를들면, 선형 분류기나 매우 작은 ConvNet 같은... 우리는 이것을 훈련하고, loss를 시각화하고, 정확도와 같은 선능 측정을 하고, model로 예측을 하고, 그리고 그 과정에서 명백한 가설로 일련의 실험을 실행한다.
+* 이제 data도 이해했으니, 우리는 완전 최고의 multi-scale ASPP FPN ResNet에 다다랐고, 이 굉장한 model를 훈련시킬수 있을까요? 당연히 아니다. 그것은 고통스러운 과장입니다. 우리의 다음 과정은 전체 훈련(training) + 평가(evaluation) 골격을 설정하고, 여러 종류의 실험을 통하여 정확성에 대한 신뢰를 획득하는 것이다. 이 단계에서는 어떻게든 망칠수 없는 간단한 model을 선택하는 것이 좋다. 예를들면, 선형 분류기나 매우 작은 ConvNet 같은... 우리는 이것을 훈련하고, loss를 시각화하고, 정확도와 같은 선능 측정을 하고, model로 예측을 하고, 그리고 그 과정에서 명백한 가설로 일련의 실험을 실행한다.
 
 * Tip & tricks:
   + Random seed를 고정(fix random seed)
@@ -65,17 +65,17 @@
   + 평가(eval)시 중요한 숫자 추가(add significant digits to your eval)
     - test loss를 plot할때 전체(큰) test set에 대해서 평가를 실행해라. Batch에 대해서 test loss를 plot하고, tensorboard에서 이를 부드럽게 만드는 것에 의존하지 마라. 우리는 정확성을 추구하며, 제정신을 유지하기 위해 시간을 기꺼이 포기해야 한다.
   + 초기화시 loss를 검증(verify loss @ init)
-    - 당신의 loss가 정확한 loss값에서 시작하도록 검증해라. 예를들어, 마지막 layer를 정확하게 초기화했다면, 촤기화시 softmax의 -log(1/n_classes)를 측정해야 한다. L2 regression이나 huber loss등에 대해서도 동일한 기본값을 도출할 수 있다.
+    - 당신의 loss가 정확한 loss값에서 시작하도록 검증해라. 예를들어, 마지막 layer를 정확하게 초기화했다면, 초기화시 softmax의 -log(1/n_classes)를 측정해야 한다. L2 regression이나 huber loss등에 대해서도 동일한 기본값을 도출할 수 있다.
   + 초기화를 잘(init well)
     - 마지막 layer의 가중치를 정확히 초기화하라. 예를들어, 만약 평균이 50인 일부 값들을 회귀하고 있다면, 마지막 편향을 50으로 초기하해라. 만약 긍정:부정이 1:10 비율의 불균형 dataset를 가지고 있다면, 초기화시 신경망이 0.1의 가능성을 예측할 수 있도록 logit에 편향을 설정해라. 이를 정확하게 설정하면 수렴 속도가 빨라지고, 최초 몇번의 반복에서 신경망이 기본적으로 단지 편향을 학습하는 hocky stick loss 곡선이 제거될 것이다.
   + 인간 기준(human baseline)
-    - loss보다는 인간이 해석하고 check할 수 있는 성능지표를 monitoring하라(예를들어 정확도). 가능할때마다 자신의(인간) 정확도를 평가하고 그것과 비교하라. 대안으로는 test data에 두번 주석을 달아서 각 예제를 하나는 예측으로서 주석을 다른 하나는 실제값으로 주석을 달아 취급하는 것이다. 
+    - loss보다는 인간이 해석하고 check할 수 있는 성능지표를 monitoring하라(예를들어 정확도). 가능할때마다 자신의(인간) 정확도를 평가하고 그것과 비교하라. 대안으로는 test data에 두번 주석을 달아서 각 예제를 하나는 예측으로 주석을, 다른 하나는 실제값으로 주석을 달아 취급하는 것이다. 
   + 입력 독립적 기준(input-independent baseline)
     - 입력 독립적인 기준을 훈련하라(예를들어, 가장 쉬은 방법은 모든 input을 0으로 설정하는 것이다). 이것은 당신 data를 0으로 만들어 연결하는 것보다 훨씬 바는 성능을 낼것이다. 그렇지요? 다시말해, model이 입력으로부터 data를 추출하는 방법을 배우나요?
   + 한 batch를 과적합하라(overfit one batch)
-    - 예를들어, 2개 정도의 작은 에제의 batch를 과적합하라. 이렇게 함으로써 model의 수용력(예를들어, layer나 filter추가)를 증가시킬 수 잇고, 가장 낮게 달성할 수 있는 loss(예를들어 0)에 접근할 수 있다는 것을 검증한다. 저자는 label과 예측값을 같은 plot으로 시각화하고, 최소 손실에 도달하면 완벽하게 이것들이 완벽하게 정렬되도록 하는 것을 선호한다. 그렇지 않다면, 어딘가에 bug가 존재하는 것이며, 다음 단계로 진행할 수 없다.
+    - 예를들어, 2개 정도의 작은 예제 batch를 과적합하라. 이렇게 함으로써 model의 수용력(예를들어, layer나 filter추가)를 증가시킬 수 잇고, 가장 낮게 달성할 수 있는 loss(예를들어 0)에 접근할 수 있다는 것을 검증한다. 저자는 label과 예측값을 같은 plot으로 시각화하고, 최소 손실에 도달하면 이것들이 완벽하게 정렬되도록 하는 것을 선호한다. 그렇지 않다면, 어딘가에 bug가 존재하는 것이며, 다음 단계로 진행할 수 없다.
   + 감소하는 훈련 loss를 검증하라(verify decreasing training loss)
-    - 장난감 같은 간단한 model로 작업을 하고 있기 때무에 이 시점에 당신의 dataset에 과소적합 되어 있을 것이다. 수용력을 조금만 늘려보아라. 자! 당신의 훈련 loss가 감소하지?
+    - 장난감 같은 간단한 model로 작업을 하고 있기 때문에 이 시점에 당신의 dataset에 과소적합(underfit) 되어 있을 것이다. 수용력을 조금만 늘려보아라. 자! 당신의 훈련 loss가 감소하지?
   + model 바로 직전에 시각화하라(visualize just before the net.)
     - 당신의 data를 시각화하기 분명하게 정확한 곳은 <code>y_hat = model(x)</code>(또는 Tensorflow에서 <code>sess.run</code>) 바로 앞이다. 즉, data와 label의 raw tensor를 시각화로 decoding하여 신경망으로 들어가는 것을 정확히 시각화하길 원할 것이다. 이것이 오직 "진리의 근원"이다. 저자는 셀수 없을만큼 이 과정을 거져 시간 낭비를 줄이고, data 전처리(preprocessing)와 증식(augmentation)에서의 문제점을 도출할 수 있었다.
   + 예측 역동성을 시각화하라(visualize prediction dynamics)
