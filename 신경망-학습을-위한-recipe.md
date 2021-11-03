@@ -18,7 +18,7 @@
 * 불행하게도, 신경망은 이와 같지 않음
 * 바로 사용할 수 있는 그런 기술이 아님
 * 저자는 [Yes you should understand backprop](https://medium.com/@karpathy/yes-you-should-understand-backprop-e2f06eab496b)에서 backpropagation을 누수 추상화(leaky abstraction)이라 부르며 이를 설명하였고, 불행히도 상황을 더 심각함
-* Backprop + SGD가 마법처럼 당신읠 network를 동작하게 하진 않음, Batch norm이 마법처럼 network를 빠르게 수렴하게 하지 않음
+* Backprop + SGD가 마법처럼 당신의 network를 동작하게 하진 않음, Batch norm이 마법처럼 network를 빠르게 수렴하게 하지 않음
 * RNN은 마법처럼 text를 바로 plug in하게 하지 않음
 * 그리고 문제를 RL(강화학습)으로 공식화 할 수 있다고 해서 꼭 그렇게 해야하는 것도 아님
 * 만약 당신이 이런것들이 어떻게 동작하는지 이해하지 못하고 사용할 수 있다고 주장한다면, 당신을 실패할 것임
@@ -30,13 +30,13 @@
 * 추가적으로 특정 기능을 위한 unit test 생성은 가능함
 * 이것은 단지 신경망을 학습할때 접할 수 있음
 * 문벅적으로 모든것이 정확하더라도, 모든 것이 적합하게 놓여지지 않는다면, 이는 정말로 말하기가 어려움
-* error 발생 가능성은 크고, 논리적이고(구문적과 받대되는), unit test는 어려움이 있음
+* Error 발생 가능성은 크고, 논리적이고(구문적과 반대되는), unit test는 어려움이 있음
 * 예를들어, data augumentation에서 image 좌우를 flip할때 label을 flip을 잊었다고 해보자. 당신의 신경망은 내부적으로 flip된 image들을 발견하고, 좌우 flip를 추론할 수 있기 때문에 충격적이게도 잘 구동된다.
 * 또는 당신의 autoregressive model은 off-by-one bug로 인해 예측값을 입력값으로 취할수 도 있음
 * 또는 gradient를 clip하는 대신, loss를 clip하면 훈련 중에 이상치(outlier) 예제가 무시될 수 도 있음
 * 또는 가중치를 사전학습 model로부터 초기화하고, original 평균값을 사용하지 않을 수 도 있음
 * 또는 규제(regularization)강도, 학습률, decay rate, model size등을 잘못 설정할 수도 있음
-* 그러므로, 당신이 운이 좋다면, 당신의 잘못 설정된 신경망이 exception을 발생할 것임
+* 그러므로, 운이 좋다면, 당신이 잘못 설정한 신경망이 exception을 발생할 것임
 * 대부분의 경우는 잘못된 방향으로 서서히 학습됨!!!
 * 결과적으로 **"빠르고 명렬한(fast and furious)한 신경망 학습 방법은 동작하지 않고, 고통으로 이끌 것임"**
 * 이제, 고통은 신경망이 잘 학습되게 만들기 위한 위한 완벽히 자연스러운 부분이지만 철처하고, 방어적이고, 편집증적이며, 기본적로 가능한 모든 것을 시각화하 데 집착함으로서 완화될 수 있다.
