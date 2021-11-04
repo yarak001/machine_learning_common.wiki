@@ -18,32 +18,30 @@
     * Linear Regression에서는 MSE(Mean Square Error) function 사용
       * MSE
   * 학습의 목표는 위의 Cost Function의 값을 최소화 하는 W와 b를 찾는 것, 
-*Lecture 3 - How to minimize cost
-Gradient Descent Algorithm
-Cost를 최소화 하는 방법
-주어진 W값에 대한 Cost(W)값을 구하여 이를 최소화 함 => 주어진 W지점의 경사도(미분)을 구하여 최소화함
-Convex function에 적합한 방법
-Lecture 4 - Multi-variable linear regression
-Hypothesis, Cost function, Gradient Descent Algorithm에 대한 recap
-이번장에서는 이전까지와는 다르게 Weight값은 많은 경우를 학습
-
-
-W와 b에 대한 Hypothesis를 이용하여 가능하지만 W가 많아지는 경우 복잡해지고 가독성이 떨어짐
-이를 위해서 행렬(Matrix)에 대한 곱을 이용하면 간편함
-Lecture 5 - Logistic (Regression) Classification
-학습을 이용해서 값의 예측(regression)이 아닌 분류(classification)을 해보자
-Linear regression의 hypothesis는 classification에 적합하지 않음
-Linear regression의 hypothesis의 값은 너무크거난 작을 수 있음 
-classification에 필요한 것은 0과 1사의 값이 필요함
-Linear regression의 Hypothesis의 출력값이 0 ~ 1사이가 되도록 sigmoid(logistic) function를 적용
-Logistic Hypothesis
-Cost Function
-Logistic Hypothesis에 대한 cost를 구하기 위해서 기존 MSE를 적용하면 Convex fuction형태가 나오지 않음(Logistic hypothesis는 자연상수 e의 함수이므로)
-Logistic Hypothesis를 Convex function형태로 바뀌기 위해서는 log함수 적용
-Logistic Hypothesis의 cost function은 log의 함수임
-C(H(x), y) = -ylog(H(x)) - (1-y)log(1-H(x))
-Logistic regression에서도 cost를 최소화하기 위해서 Gradient Descent Algorithm 사용
-Lecture 6 - Softmax classification
+* Lecture 3 - How to minimize cost
+  * Gradient Descent Algorithm
+    * Cost를 최소화 하는 방법
+    * 주어진 W값에 대한 Cost(W)값을 구하여 이를 최소화 함 => 주어진 W지점의 경사도(미분)을 구하여 최소화함
+    * Convex function에 적합한 방법
+* Lecture 4 - Multi-variable linear regression
+  * Hypothesis, Cost function, Gradient Descent Algorithm에 대한 recap
+  * 이번장에서는 이전까지와는 다르게 Weight값은 많은 경우를 학습
+    * W와 b에 대한 Hypothesis를 이용하여 가능하지만 W가 많아지는 경우 복잡해지고 가독성이 떨어짐
+    * 이를 위해서 행렬(Matrix)에 대한 곱을 이용하면 간편함
+* Lecture 5 - Logistic (Regression) Classification
+  * 학습을 이용해서 값의 예측(regression)이 아닌 분류(classification)을 해보자
+    * Linear regression의 hypothesis는 classification에 적합하지 않음
+      * Linear regression의 hypothesis의 값은 너무크거난 작을 수 있음 
+      * classification에 필요한 것은 0과 1사의 값이 필요함
+      * Linear regression의 Hypothesis의 출력값이 0 ~ 1사이가 되도록 sigmoid(logistic) function를 적용
+    * Logistic Hypothesis
+    * Cost Function
+      * Logistic Hypothesis에 대한 cost를 구하기 위해서 기존 MSE를 적용하면 Convex fuction형태가 나오지 않음(Logistic hypothesis는 자연상수 e의 함수이므로)
+      * Logistic Hypothesis를 Convex function형태로 바뀌기 위해서는 log함수 적용
+      * Logistic Hypothesis의 cost function은 log의 함수임
+* C(H(x), y) = -ylog(H(x)) - (1-y)log(1-H(x))
+* Logistic regression에서도 cost를 최소화하기 위해서 Gradient Descent Algorithm 사용
+* Lecture 6 - Softmax classification
 Logistic regression은 두개로 분류할 때 사용
 3가지 이상으로 분류할 경우는?
 Logistic regression을 여러번 사용하면 할 수 도 있다
