@@ -1,12 +1,27 @@
 # II. Neural Networks and Deep Learning
-10. Introduction to Artificial Neural Networks with Keras
-* From Biological to Artificial Neurons
-  * Biological Neurons
-  * Logical Computations with Neurons
-  * The Perceptron
-  * The Multilayer Perceptron and Backpropagation
-  * Regression MLPs
-  * Classification MLPs
+## 10. Introduction to Artificial Neural Networks with Keras
+* 인공 신경망은 뇌에 있는 생물학적 뉴런의 네트워크에서 영감을 받은 머신러닝 모델
+* 인공 신경망은 딥러닝의 핵심
+* 케라스는 신경망의 구축, 훈련, 평가, 실행을 목적으로 설계된 멋지고 간결한 고수준 API
+### From Biological to Artificial Neurons
+* 인공신경망의 부흥
+  * 신경망을 훈련하기 우한 데이터가 엄청나게 많아졌음
+  * 하드웨어가 크게 발정함
+  * 훈련 알고리즘 향상
+  * 일부 인공 신경망의 이론상 제한이 실전에서 문제가 되지 않음이 밝혀짐
+  * 인공 신경망이 투자와 진보의 선순환에 들어간 것으로 보임
+#### Biological Neurons
+#### Logical Computations with Neurons
+* 매컬러와 피츠가 생물학적 뉴런에서 착안한 매우 단순한 모델 제안했으며 이는 향후 인공뉴런(artificial neuron)이 됨
+* 이 모델은 하나 이상의 이진(on/off) 입력과 이진 출력 하나를 가미
+#### The Perceptron
+* 가장 간단한 인공 신경망 구조 중 하나로 1975년 프랑크 로젠블라트(Frank Rosenblatt)가 제안
+* TLU(threshold logit unit), LTU(linear threadhold unit)으로 불리는 조금 다른 형태의 인공 뉴런을 기반으로 함
+* 입력과 출력이 (이진 on/off 값이 아닌) 어떤 숫자이고, 각각의 입력 연결은 가중치와 연관됨
+* TLU는 입력 가중치 합을 계산(z=w<sub>1</sub>x<sub>1</sub>+w<sub>2</sub>x<sub>2</sub>+...+w<sub>n</sub>x<sub>n</sub>=X<sup>T</sup>W) 뒤 계산된 합에 **계단함수**(step function)를 적용하여 결과 출력
+#### The Multilayer Perceptron and Backpropagation
+#### Regression MLPs
+#### Classification MLPs
 * Implementing MLPs with Keras
   * Installing TensorFlow 2
   * Building an Image Classifier Using the Sequential API
@@ -21,7 +36,7 @@
   * Number of Neurons per Hidden Layer
   * Learning Rate, Batch Size, and Other Hyperparameters
 * Exercises
-11. Training Deep Neural Networks
+## 11. Training Deep Neural Networks
   * The Vanishing/Exploding Gradients Problems
     * Glorot and He Initialization
     * Nonsaturating Activation Functions
@@ -45,7 +60,7 @@
     * Max-Norm Regularization
   * Summary and Practical Guidelines
   * Exercises
-12. Custom Models and Training with TensorFlow
+## 12. Custom Models and Training with TensorFlow
   * A Quick Tour of TensorFlow
   * Using TensorFlow like NumPy
     * Tensors and Operations
@@ -67,7 +82,7 @@
     * AutoGraph and Tracing
     * TF Function Rules
   * Exercises
-13. Loading and Preprocessing Data with TensorFlow
+## 13. Loading and Preprocessing Data with TensorFlow
   * The Data API
     * Chaining Transformations
     * Shuffling the Data
@@ -88,7 +103,7 @@
   * TF Transform
   * The TensorFlow Datasets (TFDS) Project
   * Exercises
-14. Deep Computer Vision Using Convolutional Neural Networks
+## 14. Deep Computer Vision Using Convolutional Neural Networks
   * The Architecture of the Visual Cortex
   * Convolutional Layers
     * Filters
@@ -114,7 +129,7 @@
     * You Only Look Once (YOLO)
   * Semantic Segmentation
   * Exercises
-15. Processing Sequences Using RNNs and CNNs
+## 15. Processing Sequences Using RNNs and CNNs
   * Recurrent Neurons and Layers
     * Memory Cells
     * Input and Output Sequences
@@ -128,7 +143,7 @@
     * Fighting the Unstable Gradients Problem
     * Tackling the Short-Term Memory Problem
   * Exercises
-16. Natural Language Processing with RNNs and Attention
+## 16. Natural Language Processing with RNNs and Attention
   * Generating Shakespearean Text Using a Character RNN
     * Creating the Training Dataset
     * How to Split a Sequential Dataset
@@ -148,7 +163,7 @@
     * Attention Is All You Need: The Transformer Architecture
 * Recent Innovations in Language Models
 * Exercises
-17. Representation Learning and Generative Learning Using Autoencoders and GANs
+## 17. Representation Learning and Generative Learning Using Autoencoders and GANs
   * Efficient Data Representations
   * Performing PCA with an Undercomplete Linear Autoencoder
   * Stacked Autoencoders
@@ -170,7 +185,7 @@
     * Progressive Growing of GANs
     * StyleGANs
   * Exercises
-18. Reinforcement Learning
+## 18. Reinforcement Learning
   * Learning to Optimize Rewards
   * Policy Search
   * Introduction to OpenAI Gym
@@ -203,7 +218,7 @@
     * Creating the Training Loop
   * Overview of Some Popular RL Algorithms
   * Exercises
-19. Training and Deploying TensorFlow Models at Scale
+## 19. Training and Deploying TensorFlow Models at Scale
   * Serving a TensorFlow Model
     * Using TensorFlow Serving
     * Creating a Prediction Service on GCP AI Platform
