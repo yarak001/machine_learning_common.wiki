@@ -14,20 +14,23 @@
 #### Logical Computations with Neurons
 * 매컬러와 피츠가 생물학적 neuron에서 착안한 매우 단순한 model 제안했으며 이는 향후 artificial neuron이 됨
 * 이 model은 하나 이상의 이진(on/off) 입력과 이진 출력 하나를 가짐
-<br>![간단한 논리 연산을 수행하는 인공 신경망](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=http%3A%2F%2Fcfile6.uf.tistory.com%2Fimage%2F99081A475B99D8C52641C9)
 #### The Perceptron
 * 가장 간단한 인공 신경망 구조 중 하나로 1975년 프랑크 로젠블라트(Frank Rosenblatt)가 제안
-* TLU(threshold logit unit), LTU(linear threadhold unit)으로 불리는 조금 다른 형태의 인공 neuron을 기반으로 함
+* Perceptron은 TLU(threshold logit unit), LTU(linear threadhold unit)으로 불리는 조금 다른 형태의 인공 neuron을 기반으로 함
 * 입력과 출력이 (이진 on/off 값이 아닌) 어떤 숫자이고, 각각의 입력 연결은 가중치와 연관됨
-* TLU는 입력 가중치 합을 계산(z=w<sub>1</sub>x<sub>1</sub>+w<sub>2</sub>x<sub>2</sub>+...+w<sub>n</sub>x<sub>n</sub>=X<sup>T</sup>W) 뒤 계산된 합에 **계단함수**(step function)를 적용하여 결과 출력, 즉 h<sub>w</sub>(X)=step(z) 여기서 z=X<sup>T</sup>W
-<br>![TLU:입력의 가중치 합을 계산한 다음 계단 함수를 적용한 인공 neuron](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=http%3A%2F%2Fcfile6.uf.tistory.com%2Fimage%2F99FF8D505B99D91431228E)
+* **TLU는 입력 가중치 합을 계산(z=w<sub>1</sub>x<sub>1</sub>+w<sub>2</sub>x<sub>2</sub>+...+w<sub>n</sub>x<sub>n</sub>=X<sup>T</sup>W) 뒤 계산된 합에 **계단함수**(step function)를 적용하여 결과 출력, 즉 h<sub>w</sub>(X)=step(z) 여기서 z=X<sup>T</sup>W**
 * Perceptron에서 가장 널리 사용되는 계단 함수는 **Heaviside step function**, 이따금 부호 함수(sign function)을 대신 사용하기 함
 * Perceptron은 층이 하나뿐인 TLU로 구성
-* 한층에 있는 모든 neuron이 이전층의 모든 neuron과 연결되어 있을 때 이를 **완전 연결 층(fully connected layer)** 또는 **밀집 층(dense layer)**이라 부름
-* Perceptron의 입력은 **입력 neuron**이라 불리는 특별한 통과 neuron에 주입되며 이 neuron은 어떤 입력이 주입되든 그냥 출력으로 통과시킴
-* **입력층(input layer)**은 모두 입력 neuron으로 구성
-* 
+* 한층에 있는 모든 neuron이 이전층의 모든 neuron과 연결되어 있을 때 이를 **완전 연결 층(fully connected layer)** 또는 **밀집 층(dense layer)** 이라 부름
+* Perceptron의 입력은 **입력 neuron** 이라 불리는 특별한 통과 neuron에 주입되며 이 neuron은 어떤 입력이 주입되든 그냥 출력으로 통과시킴
+* **입력층(input layer)** 은 모두 입력 neuron으로 구성
+* **헤브의 규칙(Hebb's rule)** 또는 **헤브 학습(Hebbian learning)**: Donald Heb는 "The Organization of Behavior"(Wiley, 1949)에서 생물학적 neuron이 다른 neuron을 활성화시킬 때 이 두 neuron의 연결이 더 강해진다 제안함, "서로 활성화되는 세포가 서로 연결된다". 즉, 두 neuron이 동시에 활성화 될 때마다 이들 사이의 연결 가중치가 증가하는 경향이 있음
+* Perceptron 학습 규칙은 오차가 감소되도록 연결을 강화시키는 것. Perceptron에 한 번에 한 개의 sample이 주입되면 각 sample에 대해 예측이 만들어짐. 잘못된 예측을 하는 모든 출력 neuron에 대해 올바른 예측을 만들 수 있도록 입력에 연결된 가중치를 강화시킴
+* **Perceptron 수렴 이론(Perceptron convergence theorem)**: 훈련 sample이 선형적으로 구분될 수 있다면 이 algorithm이 정답에 수렴할 수 있음
+* Perceptron은 class 확률을 제공하지 않으며 고정된 임계값을 기준으로 예측을 만듦, 이런 이유로 Perceptron보다는 logistic regression이 선호됨
+* Perceptron은 XOR 문제를 풀 수 없음 => Perceptron을 여러 개 쌓아올린 **다층 Perceptron(MLP)** 으로 해결 
 #### The Multilayer Perceptron and Backpropagation
+* 
 #### Regression MLPs
 #### Classification MLPs
 * Implementing MLPs with Keras
