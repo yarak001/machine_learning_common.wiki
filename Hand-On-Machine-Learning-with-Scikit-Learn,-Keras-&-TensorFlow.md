@@ -22,7 +22,11 @@
 * TLU는 입력 가중치 합을 계산(z=w<sub>1</sub>x<sub>1</sub>+w<sub>2</sub>x<sub>2</sub>+...+w<sub>n</sub>x<sub>n</sub>=X<sup>T</sup>W) 뒤 계산된 합에 **계단함수**(step function)를 적용하여 결과 출력, 즉 h<sub>w</sub>(X)=step(z) 여기서 z=X<sup>T</sup>W
 <br>![TLU:입력의 가중치 합을 계산한 다음 계단 함수를 적용한 인공 neuron](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=http%3A%2F%2Fcfile6.uf.tistory.com%2Fimage%2F99FF8D505B99D91431228E)
 * Perceptron에서 가장 널리 사용되는 계단 함수는 **Heaviside step function**, 이따금 부호 함수(sign function)을 대신 사용하기 함
-
+* Perceptron은 층이 하나뿐인 TLU로 구성
+* 한층에 있는 모든 neuron이 이전층의 모든 neuron과 연결되어 있을 때 이를 **완전 연결 층(fully connected layer)** 또는 **밀집 층(dense layer)**이라 부름
+* Perceptron의 입력은 **입력 neuron**이라 불리는 특별한 통과 neuron에 주입되며 이 neuron은 어떤 입력이 주입되든 그냥 출력으로 통과시킴
+* **입력층(input layer)**은 모두 입력 neuron으로 구성
+* 
 #### The Multilayer Perceptron and Backpropagation
 #### Regression MLPs
 #### Classification MLPs
