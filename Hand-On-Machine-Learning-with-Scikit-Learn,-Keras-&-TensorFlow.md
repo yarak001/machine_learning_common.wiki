@@ -1,24 +1,28 @@
 # II. Neural Networks and Deep Learning
 ## 10. Introduction to Artificial Neural Networks with Keras
-* 인공 신경망은 뇌에 있는 생물학적 뉴런의 네트워크에서 영감을 받은 머신러닝 모델
-* 인공 신경망은 딥러닝의 핵심
-* 케라스는 신경망의 구축, 훈련, 평가, 실행을 목적으로 설계된 멋지고 간결한 고수준 API
+* 인공 신경망은 뇌에 있는 생물학적 neuron network에서 영감을 받은 machine learning model
+* 인공 신경망은 deep learning의 핵심
+* Keras는 신경망의 구축, 훈련, 평가, 실행을 목적으로 설계된 멋지고 간결한 고수준 API
 ### From Biological to Artificial Neurons
 * 인공신경망의 부흥
-  * 신경망을 훈련하기 우한 데이터가 엄청나게 많아졌음
-  * 하드웨어가 크게 발정함
-  * 훈련 알고리즘 향상
+  * 신경망을 훈련하기 위한 data가 엄청나게 많아졌음
+  * H/W가 크게 발정함
+  * 훈련 algorithm 향상
   * 일부 인공 신경망의 이론상 제한이 실전에서 문제가 되지 않음이 밝혀짐
   * 인공 신경망이 투자와 진보의 선순환에 들어간 것으로 보임
 #### Biological Neurons
 #### Logical Computations with Neurons
-* 매컬러와 피츠가 생물학적 뉴런에서 착안한 매우 단순한 모델 제안했으며 이는 향후 인공뉴런(artificial neuron)이 됨
-* 이 모델은 하나 이상의 이진(on/off) 입력과 이진 출력 하나를 가미
+* 매컬러와 피츠가 생물학적 neuron에서 착안한 매우 단순한 model 제안했으며 이는 향후 artificial neuron이 됨
+* 이 model은 하나 이상의 이진(on/off) 입력과 이진 출력 하나를 가짐
+<br>![간단한 논리 연산을 수행하는 인공 신경망](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=http%3A%2F%2Fcfile6.uf.tistory.com%2Fimage%2F99081A475B99D8C52641C9)
 #### The Perceptron
 * 가장 간단한 인공 신경망 구조 중 하나로 1975년 프랑크 로젠블라트(Frank Rosenblatt)가 제안
-* TLU(threshold logit unit), LTU(linear threadhold unit)으로 불리는 조금 다른 형태의 인공 뉴런을 기반으로 함
+* TLU(threshold logit unit), LTU(linear threadhold unit)으로 불리는 조금 다른 형태의 인공 neuron을 기반으로 함
 * 입력과 출력이 (이진 on/off 값이 아닌) 어떤 숫자이고, 각각의 입력 연결은 가중치와 연관됨
-* TLU는 입력 가중치 합을 계산(z=w<sub>1</sub>x<sub>1</sub>+w<sub>2</sub>x<sub>2</sub>+...+w<sub>n</sub>x<sub>n</sub>=X<sup>T</sup>W) 뒤 계산된 합에 **계단함수**(step function)를 적용하여 결과 출력
+* TLU는 입력 가중치 합을 계산(z=w<sub>1</sub>x<sub>1</sub>+w<sub>2</sub>x<sub>2</sub>+...+w<sub>n</sub>x<sub>n</sub>=X<sup>T</sup>W) 뒤 계산된 합에 **계단함수**(step function)를 적용하여 결과 출력, 즉 h<sub>w</sub>(X)=step(z) 여기서 z=X<sup>T</sup>W
+<br>![TLU:입력의 가중치 합을 계산한 다음 계단 함수를 적용한 인공 neuron](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=http%3A%2F%2Fcfile6.uf.tistory.com%2Fimage%2F99FF8D505B99D91431228E)
+* Perceptron에서 가장 널리 사용되는 계단 함수는 **Heaviside step function**, 이따금 부호 함수(sign function)을 대신 사용하기 함
+
 #### The Multilayer Perceptron and Backpropagation
 #### Regression MLPs
 #### Classification MLPs
