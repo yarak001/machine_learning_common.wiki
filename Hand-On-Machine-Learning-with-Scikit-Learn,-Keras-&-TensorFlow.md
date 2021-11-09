@@ -16,7 +16,7 @@
 * 이 model은 하나 이상의 이진(on/off) 입력과 이진 출력 하나를 가짐
 #### The Perceptron
 * 가장 간단한 인공 신경망 구조 중 하나로 1975년 프랑크 로젠블라트(Frank Rosenblatt)가 제안
-* Perceptron은 TLU(threshold logit unit), LTU(linear threadhold unit)으로 불리는 조금 다른 형태의 인공 neuron을 기반으로 함
+* **Perceptron은 TLU(threshold logit unit), LTU(linear threadhold unit)으로 불리는 조금 다른 형태의 인공 neuron을 기반으로 함**
 * 입력과 출력이 (이진 on/off 값이 아닌) 어떤 숫자이고, 각각의 입력 연결은 가중치와 연관됨
 * **TLU는 입력 가중치 합을 계산(z=w<sub>1</sub>x<sub>1</sub>+w<sub>2</sub>x<sub>2</sub>+...+w<sub>n</sub>x<sub>n</sub>=X<sup>T</sup>W) 뒤 계산된 합에 **계단함수**(step function)를 적용하여 결과 출력, 즉 h<sub>w</sub>(X)=step(z) 여기서 z=X<sup>T</sup>W**
 * Perceptron에서 가장 널리 사용되는 계단 함수는 **Heaviside step function**, 이따금 부호 함수(sign function)을 대신 사용하기 함
@@ -30,8 +30,35 @@
 * Perceptron은 class 확률을 제공하지 않으며 고정된 임계값을 기준으로 예측을 만듦, 이런 이유로 Perceptron보다는 logistic regression이 선호됨
 * Perceptron은 XOR 문제를 풀 수 없음 => Perceptron을 여러 개 쌓아올린 **다층 Perceptron(MLP)** 으로 해결 
 #### The Multilayer Perceptron and Backpropagation
-* 
+* 다층 Perceptron은 (통과) **입력층(input layer)** 하나와 **은닉층(hidden layer)** 라 불리는 하나 이상의 TLU층과 마지막 **출력층(output layer)** 로 구성됨
+* 입력에 가까운 층을 보통 **하위층(lower layer)**, 출력에 가까운 층을 **상위층(upper layer)** 라 부름
+* 출력층을 제외하고 모든 층은 편향 뉴력을 포함하며 다음 층과 완전히 연결됨
+* **심층 신경망(DNN, deep neural network): 은닉층을 여러 개 쌓아 올린 인공 신경망
+* **역전파(backpropagation)** 훈련 algorithm
+  * 다층 Perceptron을 훈련하는 방법으로, Gradient를 자동으로 계산하는 경사하강법
+  * Network를 두 번(정방향, 역방향) 통화하는 것만드로 이 역전파 algorithm은 모든 model parameter에 대한 network 오차의 gradient를 계산 할 수 있음. 
+  * Gradient를 구하고 나면 평범한 경사 하강법을 수행하며, 전체 과정은 network가 어떤 해결책으로 수렴될 때가진 반복.
+  * 순서요약
+    1. 각 훈련 sample에 대해 역전파 algorithm이 먼저 예측을 만들고(정방향 계산) 오차를 측정
+    2. 역방향으로 각 층을 거치면서 각 연결이 오차에 기여한 정도를 측정(역방향 계산)
+    3. 오차가 감소하도록 가중치를 조정(경사 하강법)
+  * algorithm이 잘 동작하도록 활성화 함수에 변화를 줌, 즉 계단 함수를 logistic(sigmoid) 함수로 바꿈. 계단 함수는 수평선 밖에 없어 gradient를 계산할 수 없지만, logistic함수는 어디서든지 0이 아닌 gradient가 잘 정의되어 있음
+  * 역전파 Algorithm은 logistic 함수뿐 아니라, Tanh(Hyperbolic Tangent) 함수, ReLU(Rectified Linear Unit)도 활성화 함수로 많이 쓰임
+  * 활성화 함수가 필요한 이유는? 선형 변환을 여러개 연결해도 선형 변환이기 때문, 층 사이에 비선형을 추가하지 않으면 아무리 층을 많이 쌓아도 하나의 층과 동일해짐, 비선형 활성화 함수가 있는 충분히 큰 심층 신경망은 이론적으로 어떤 연속 함수도 근사할 수 있음
 #### Regression MLPs
+* 일반적으로 회귀용 다층 Perceptron을 만들 때 출력 neuron에 활성화 함수를 사용하지 않고 어떤 범위의 값도 출력되도록 함. 하지만 출력이 항상 양수여야 한다면 출력층에 ReLU 활성화 함수 또는 softplut함수 사용
+* 어떤 범위 안의 값을 예측하고 싶다면 sigmoid 함수는 tanh함수를 사용하고 label의 scale를 적절한 범위로 조정
+* 훈련시에 사용하는 손실 함수는 전형적으로 평균 제곱 오차지만 훈련 set에 이상치가 많다면 대신 평균 절대값 오차 또는 이 둘을 조합한 Huber 손실을 사용<br>
+
+| 하이퍼파라미터 | 일반적인 값 | 
+| ------------- | ---------- | 
+| 입력 뉴런 수 | 특성마다 하나(예를 들어, MNIST의 경우 28X28=784) | 
+| 은닉층 수 | 문제에 따라 다름, 일반적인 1에서 5사이 | 
+| 은닉층의 뉴런 수 | 문제이 따라 다름, 일반적으로 10에서 100사이 | 
+| 출력 뉴런 수 | 예측 차원마다 하나 |
+| 은닉층의 활성화 함수 | ReLU(또는 SELU. 11장 참조) |
+| 출력층의 활성화 함수 | 없음, 또는 (출력이 양수일 때) ReLU/softplus나 (출력을 특정 범위로 제한할 때) logistic/tanh 사용 |
+| 손실 함수 | MSE나 (이상치가 있다면) MAE/Huber |
 #### Classification MLPs
 * Implementing MLPs with Keras
   * Installing TensorFlow 2
