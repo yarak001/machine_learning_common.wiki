@@ -32,7 +32,7 @@
 #### The Multilayer Perceptron and Backpropagation
 * 다층 Perceptron은 (통과) **입력층(input layer)** 하나와 **은닉층(hidden layer)** 라 불리는 하나 이상의 TLU층과 마지막 **출력층(output layer)** 로 구성됨
 * 입력에 가까운 층을 보통 **하위층(lower layer)**, 출력에 가까운 층을 **상위층(upper layer)** 라 부름
-* 출력층을 제외하고 모든 층은 편향 뉴력을 포함하며 다음 층과 완전히 연결됨
+* 출력층을 제외하고 모든 층은 편향 neuron을 포함하며 다음 층과 완전히 연결됨
 * **심층 신경망(DNN, deep neural network): 은닉층을 여러 개 쌓아 올린 인공 신경망
 * **역전파(backpropagation)** 훈련 algorithm
   * 다층 Perceptron을 훈련하는 방법으로, Gradient를 자동으로 계산하는 경사하강법
@@ -50,18 +50,37 @@
 * 어떤 범위 안의 값을 예측하고 싶다면 sigmoid 함수는 tanh함수를 사용하고 label의 scale를 적절한 범위로 조정
 * 훈련시에 사용하는 손실 함수는 전형적으로 평균 제곱 오차지만 훈련 set에 이상치가 많다면 대신 평균 절대값 오차 또는 이 둘을 조합한 Huber 손실을 사용<br>
 
-| 하이퍼파라미터 | 일반적인 값 | 
+| hyperparameter | 일반적인 값 | 
 | ------------- | ---------- | 
-| 입력 뉴런 수 | 특성마다 하나(예를 들어, MNIST의 경우 28X28=784) | 
+| 입력 neuron수 | 특성마다 하나(예를 들어, MNIST의 경우 28X28=784) | 
 | 은닉층 수 | 문제에 따라 다름, 일반적인 1에서 5사이 | 
-| 은닉층의 뉴런 수 | 문제이 따라 다름, 일반적으로 10에서 100사이 | 
-| 출력 뉴런 수 | 예측 차원마다 하나 |
+| 은닉층의 neuron 수 | 문제이 따라 다름, 일반적으로 10에서 100사이 | 
+| 출력 neuron 수 | 예측 차원마다 하나 |
 | 은닉층의 활성화 함수 | ReLU(또는 SELU. 11장 참조) |
 | 출력층의 활성화 함수 | 없음, 또는 (출력이 양수일 때) ReLU/softplus나 (출력을 특정 범위로 제한할 때) logistic/tanh 사용 |
 | 손실 함수 | MSE나 (이상치가 있다면) MAE/Huber |
 #### Classification MLPs
-* Implementing MLPs with Keras
-  * Installing TensorFlow 2
+* 다층 Perceptron은 분류작업에도 사용할 수 있음
+* 이진 분류 문제에서는 logistic 활성화 함수를 가진 하나의 출력 neuron만 필요
+* 다층 Perceptron은 **다중 label 이진 분류(Multilabel binary classification)** 문제를 쉽게 처리할 수 있음, 예를 들어, email이 spam인지 아닌지를 예측하고, 동시에 긴급한 mail인지 아닌지를 예측하는 문제 
+* 3개 이상의 class중 한 class에만 속할 수 있다면(예를 들어 숫자 image 분류에서 class를 0~9까지) class마다 하나의 출력 neuron이 필요, 출력층에는 softmax함수를 사용해야함. softmax함수는 모든 예측 확률을 0과 1사이로 만들고 모두 더했을때 1이 되도록 만듦.(Class가 서로 배타적일 경우 필요) 이를 **다중 분류(multiclass classification)**  이라 함
+* 확률 분포를 예측해야 하므로 손실 함수는 일반적으로 cross-entropy 손실(또는 log 손실이라고도 함)을 선택하는 것이 좋음
+
+| hyperparameter | 이진 분류(binary classification) | 다중 label 분류(multi label classification) | 다중 분류(multi class classification) |
+| --- | --- | --- | --- |
+| 입력층과 은닉층 | 회귀와 동일 | 회귀와 동일 | 회귀와 동일 |
+| 출력 뉴련수 | 1개 | label마다 1개 | class마다 1개 |
+| 출력층의 활성화 함수 | logstic 함수 | logistic 함수 | softmax 함수 |
+| 손실 함수 | crossentorpy | crossentorpy | crossentorpy |
+### Implementing MLPs with Keras
+* Keras는 모든 종류의 신경망을손쉽게 만돌고 훈련, 평가, 실행할 수 있는 고수준 deep learning API
+* Keras의 참조 구현(이를 Keras라고 부르기도 함)은 프랑스아 숄레가 연구 project의 일환으로 개발했으며, 2015년 3월에 open source로 공개
+* 이 참조 구현은 계산 backend에 의존하여 신경망에 필요한 많은 연산을 수행
+* 인기있는 세 가지 deep learning library인 Tensorflow, Microsoft Cognitive Toolkit(CNTK), Theano에서 backend 선택 가능. 이러한 참조 구현을 **multibackend Keras** 
+* 2016년 후반부터 Apache MXNet, Apple Core ML, Web browser상 실행을 위한 java script나 type script, NVIDIA등의 모든 종류의 GPU에서 실행은 위한 PlaidML에서 Keras 실행 가능
+* TensorFlow 자체적인 Keras 구현인 **tf.keras** 를 bundle로 포함시킴. 이 구현은 backend로 tensorflow만 지원. 하지만 효율적인 data 적재와 전처리를 간편하게 수행할 수 있는 tensorFlow API등 유용한 기능등ㄹ이 더 제공됨. 
+* TensorFlow와 Keras 다음으로 인기 있는 deep learning library는 Facebook PyTorch임. PyTorch는 간결함과 훌륭한 문서 덕에 2018년에 급격히 인기가 높아짐
+#### Installing TensorFlow 2
   * Building an Image Classifier Using the Sequential API
   * Building a Regression MLP Using the Sequential API
   * Building Complex Models Using the Functional API
