@@ -210,29 +210,38 @@
 * 최적의 학습률은 다른 hyperparameter에 의존적. 특히 batch 크기에 영향을 받음. 따라서 다른 hyperparameter를 수정하면 반드시 학습률도 tuning해야 함
 ### Exercises
 ## 11. Training Deep Neural Networks
-  * The Vanishing/Exploding Gradients Problems
-    * Glorot and He Initialization
-    * Nonsaturating Activation Functions
-    * Batch Normalization
-    * Gradient Clipping
-  * Reusing Pretrained Layers
-    * Transfer Learning with Keras
-    * Unsupervised Pretraining
-    * Pretraining on an Auxiliary Task
-  * Faster Optimizers
-    * Momentum Optimization
-    * Nesterov Accelerated Gradient
-    * AdaGrad 
-    * RMSProp
-    * Adam and Nadam Optimization
-    * Learning Rate Scheduling
-  * Avoiding Overfitting Through Regularization
-    * ℓ1 and ℓ2 Regularization
-    * Dropout
-    * Monte Carlo (MC) Dropout
-    * Max-Norm Regularization
-  * Summary and Practical Guidelines
-  * Exercises
+* 심층 신경망 훈련시 접할수 있는 문제
+  * **gradient 소실, gradient 폭주**: 심층 신경망의 아래쪽으로 갈수록 gradient가 점점 더 작아지거나 커지는 현상. 하위층 훈련을 어렵게 만드는 요인
+  * 대규모 신경망을 위한 훈련 data가 충분하지 않거나 label 작업비용이 많이들 수 있음
+  * 훈련이 극단적으로 느려질 수 있음
+  * 수백만개의 parameter를 가진 model은 훈련 set에 대한 과대적합 위험이 매우 큼. 특히 훈련 sample이 충분하지 않거나 잡음이 많은 경우 
+### The Vanishing/Exploding Gradients Problems
+* 역전파 algorithm: 신경망의 모든 parameter에 대한 오차 함수의 gradient를 계산사며 경사 하강법 단계에서 이 gradient를 사용하여 각 parameter를 수정
+* **Gradient 손실(vanishing gradient)** : 경사 하강법이 하위층으로 진행될수록 gradient가 점점 작아지는 경우. 하위층의 연결 가중치를 변경되지 않은 채로 두어 수렴이 힘들어짐
+* **Gradient 폭주(exploding gradient)** : Gradient가 점점 커져서 여러 층이 비정상적으로 큰 가중치로 갱신되면 alogrithm은 발산(diverse)함
+
+#### Glorot and He Initialization
+#### Nonsaturating Activation Functions
+#### Batch Normalization
+#### Gradient Clipping
+### Reusing Pretrained Layers
+#### Transfer Learning with Keras
+#### Unsupervised Pretraining
+#### Pretraining on an Auxiliary Task
+### Faster Optimizers
+#### Momentum Optimization
+#### Nesterov Accelerated Gradient
+#### AdaGrad 
+#### RMSProp
+#### Adam and Nadam Optimization
+#### Learning Rate Scheduling
+### Avoiding Overfitting Through Regularization
+#### ℓ1 and ℓ2 Regularization
+#### Dropout
+#### Monte Carlo (MC) Dropout
+#### Max-Norm Regularization
+### Summary and Practical Guidelines
+### Exercises
 ## 12. Custom Models and Training with TensorFlow
   * A Quick Tour of TensorFlow
   * Using TensorFlow like NumPy
