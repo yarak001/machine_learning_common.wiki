@@ -105,11 +105,49 @@
 * Model을 사용해 예측을 만들기
   * predict() method를 사용해 새로운 sample에 대한 예측 수행, predict_clsses() method를 사용해서 가장 높은 확률을 가진 class index를 추출할 수 있음
 #### Building a Regression MLP Using the Sequential API
+* 분류와 주된 차이점은 출력층이 활성화 함수가 없는 하나의 neuron(하나의 값을 예측하기 때문에)을 가진다는 것과 손실 함수로 평균 제곱 오차를 사용한다는 것
 #### Building Complex Models Using the Functional API
+* 입력과 출력이 여러 개거나 더 복잡한 network topology를 만들기 위해 사용
+* 층을 만들면서 입력과 함꼐 함수처럼 호출되어 함수형 API라고 부르는 이유임. Python에는 객체를 함수처럼 호출하면 실행되는 특수한 __call__() method가 있음. 이 method에서 build() method를 호출하여 층의 가중치를 생성
+* 순차적이지 않은 신경망
+* 여러 입력이 필요한 경우
+* 여러 개의 출력이 필요한 경우
+  * 여러 출력이 필요한 작업. 예들 들어, 그림에 있는 주요 물체를 분류하고 위치를 인식등에 사용. 회귀 작업(물체 중심의 좌표와 너비, 높이를 찾음)과 분류 작업을 함께하는 경우
+  * 동일한 data에서 독립적인 여러 작업을 수행할 경우. 예를 들어 얼굴 사진으로 다중 분류 작업(multitask classification)을 수행할 수 있음. 예를 들어, 한 출력은 사람의 표정을 분류하고, 다른 출력은 안경을 썼는지 구분하는 작업
+  * 규제 기법으로 사용하는 경우. 예를 들어 신경망 구조안에 보조 출력을 추가하여 하위 network가 나머지 network에 의존하지 않고 그 자체로 유용한 것을 학습하는지 확인할 수 있음
+  * 각 출력마다 손실 함수 필요. 기본적으로 Keras 나열된 손실을 모두 더한 최종 손실 값을 훈련에 사용. 보조 출력보다 주 출력에 더 관심이 많다면 주 출력의 손실에 더 많은 가중치를 부여할 수 있으며 이럴 경우 model compile시 loss_weight를 사용해서 손실 가중치를 지정
 #### Using the Subclassing API to Build Dynamic Models
+ * Sequential API와 함수형 API는 모두 선언적(declarative). 사용할 층과 연결 방식 먼저 정의 후 data 주입하여 훈련이나 추론 시작함. 
+   * 장점: model을 저장하거나 복사, 공유가 쉽고, model의 구조를 출력하거나 분석하기 좋음. Framework가 크기를 짐작하고 type을 확인하여 error를 일찍 발견할 수 있음. 전체 model이 층으로 구성된 정적 graph이므로 debugging 쉬움
+   * 단점: 정적이라는 단점, model이 반복문을 포함하고 다양한 크기를 다뤄야하고, 조건문을 가지는 등의 동적인 구조를 만들 수 없음
+ * Subclassing API
+    * 조금 더 명령형(imperative) style의 programming 가능
+    * 순서
+      1. Model class를 상속
+      2. 생성자 안에서 필요한 층 생성
+      3. call() method안에 수행하려는 연산 기술
+    * 장정: 높은 유연성
+    * 단점: model 구조가 call() method안에 숨겨져 있기 때문에 Keras가 쉽게 분석 할 수 없음. 즉, model을 저장하거나 복사할 수 없음. summary() method를 호출하면 층의 목록만 나열하고 층간의 연결 정보를 얻을 수 없음. Keras가 type과 크기를 미리 확인할 수 없어 실수가 발생하기 쉬움
+    * 높은 유연성이 필요하지 않다면 Sequential API나 함수형 API를 사용하는 것이 좋음
 #### Saving and Restoring a Model
+* Sequential API와 함수형 API는 save() method를 사용해 간단히 저장 가능
+* Keras HDF5 format을 사용하여 model의 구조(hyperparameter 포함)와 층의 모든 parameter(연결 가중치와 편향) 저장, hyperparamter현재 상태와 optimizer도 저장
+* load_model() method를 사용하여 model load
+* Subclassing에서는 위 방식을 사용할 수 없음. save_weight(), load_weight() method를 사용하여 model parameter를 저장하고 복원할 수 있으나 그 외에는 모두 수동으로 저장하고 복원해야 함.
 #### Using Callbacks
+* fit() method에 callbacks 매개변수를 사용하여 Keras가 훈련의 시작이나 끝에 호출할 객체 list를 지정할 수 있음
+* ModelCheckpoint callback는 훈련하는 동안 일정한 간격으로 model의 checkpoint를 저장, ModelCheckpoint를 만들 때 save_best_only=True로 하면 최상의 검증 set 점수에서만 model을 저장
+* EarlyStopping callback은 일정 epoch(patience 매개변수로 지정) 동안 검증 set에 대한 점수가 향상되지 않으면 훈련을 중단.
+* Computer가 문제를 일으키는 것을 대비해서 ModelCheckponit callback, 시간과 computing 자원 절약을 위해서 EarlyStopping callback을 함께 사용
+* 사용자 정의 callback 생성 가능
+  * fit() method에서 호출: on_train_begin(), on_train_end(), on_epoch_begin(), on_epoch_end(), on_batch_begin(), on_batch_end()
+  * evaluate() method에서 호출: on_test_begin(), on_test_end(), on_test_epoch_begin(), on_test_epoch_end(), on_test_batch_begin(), on_test_batch_end() 
+  * predict() method에서 호출: on_predict_begin(), on_predict_end(), on_predict_epoch_begin(), on_predict_epoch_end(), on_predict_batch_begin(), on_predict_batch_end() 
 #### Using TensorBoard for Visualization
+* 매우 좋은 interactive한 시각화 도구
+* 학습 곡선 표시 및 비교, 계산 graph 시각화, 훈련 통계 분석, model 생성 image 확인 및 3D에 투영된 복잡한 다차원 data 시각화 및 자동 clustering등의 기능 제공
+* Tensorboard를 사용하려면 program을 수정하여 event file이라는 특별한 이진 log file에 시각화 하려는 data를 출력
+* TensorBoard callback 사용
 ### Fine-Tuning Neural Network Hyperparameters
 #### Number of Hidden Layers
 #### Number of Neurons per Hidden Layer
