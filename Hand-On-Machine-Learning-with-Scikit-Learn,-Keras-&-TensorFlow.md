@@ -239,8 +239,23 @@
 * 생물학적 neuron방식과 비슷한 sigmoid 활성화 함수가 최선이라고 믿어지만 다른 활성화 함수가 심층 신경망에서 더 잘 작돋함을 밝힘
 * ReLU 함수는 특정 양수값에 수렴하지 않는다는 점과 계산속도가 빠르다는 장점 있음
   * dying ReLU: 훈련하는 동안 일부 neuron이 0 이외의 값을 출력하지 않음. neuron의 가중치가 바뀌어 훈련 set에 있는 모든 sample에 대해 입력의 가중치 합이 음수가 되면 neuron이 죽음. 가중치 함이 음수이면 ReLU 함수의 gradient는 0이 되므로 경사하강법이 더 이상 동작하지 않음
-  * Leaky ReLU: dying ReLU 문제 해결하기 위한 ReLU의 변종
+  * **LeakyReLU** : dying ReLU 문제 해결하기 위한 ReLU의 변종. hyperparameter α가 이 함수가 새는(leaky) 정도를 결정. 새는 정도란 z<0일 때 이 함수의 기울기이며, 일반적을 0.01로 설정. 이 작은 기울기가 LeakyReLU를 절대 죽지 않게 만듦. 최근 논문에서 LeakyReLU가 항상 ReLU보다 성능이 높다고 함
+  * **RReLU(Randomized leaky ReLU)** : 훈련하는 동안 주어진 범위에서 α를 무작위로 선택하고 test시에는 평균을 사용. 훈련 set의 과대적합 위험을 줄이는 규제 역할을 하는 것처럼 보임
+  * **PReLU(Parametric leaky ReLU)** : α가 훈련하는 동안 학습(α가 hyperparameter가 아니라 다른 model parameter와 마찬가지로 역전파에 의해 변경됨). 대규모 image dataset에서 ReLU보다 성능이 크게 앞서지만, 소규모 dataset에서는 과대적합의 위험이 있음
+  * **ELU(exponetial linear unit)** : 다른 모든 ReLU 변종의 성능을 앞지렀음. 훈련 시간이 줄고 신경망의 test set성능도 더 높았음(2015년 Djork-Ame Clevert 논문)
+    * 단점: 지수 함수를 사용하므로 ReLU나 그 변종들보다 계산이 느림. 훈련동안 수렴 속도가 빨라서 느린 계산이 상쇄되지만 test시에는 ELU를 사용한 network가 ReLU를 사용한 network보다 느릴 것임
+  * **SELU(Scaled ELU)** : 완전 연결 층만 쌓아서 신경망을 만들고 모든 은닉층이 SELU 활성화 함수를 사용한다면 network가 자기 정규화(self-normalize)된다고 함, 훈련하는 동안 각 층의 출력이 평균 0과 표준펴낯 1을 유지하는 경향이 있음(2017년 Gunter Klambauer 논문)
+    * 자기 정규화를 위한 조건
+      * 입력 특성이 반드시 표준화(평균 0, 표준편차 1)되어야 함
+      * 모든 은닉층의 가중치는 LeCun 정규분포로 초기화 되어야 함. Keras에서는 kernel_initializer="lecun_normal"
+      * Network는 일렬로 쌓은 층으로 구성되어야 함. 순환 신경망이나 **skip 연결** 과 같은 순차적이지 않은 구조에 SELU를 사용하면 자기 정규화되는 것이 보장되지 않음.
+  * 심층신경망에서는 일반적으로 SELU>ELU>LeakyReLU류>ReLU>tanh>logistic(sigmoid)
+    * 자기 정규화 되지 못하는 구조라면 SELU보다는 ELU
+    * 실행 속도가 중요하다면 LeakyReLU
+    * 신경망이 과대적합 되었다면 RReLU, 훈련 set가 아주 크다면 PReLU 포함
+    * ReLU는 지금까지 가장 널리 사용되는 활성화 함수이므로 속도가 중요하다면 선택
 #### Batch Normalization
+* **Batch 정규화(Batch normalization(BN))** : 각 층에서 활성화 함수를 통과하기 전이나 후에 연산을 하나 추가. 이 연산은 단순하게 입력을 원점에 맞추고 정규환 한 다음. 각 층에서 두 개의 새로운 parameter로 결과값의 scale을 조정하고 이동시킴
 #### Gradient Clipping
 ### Reusing Pretrained Layers
 #### Transfer Learning with Keras
