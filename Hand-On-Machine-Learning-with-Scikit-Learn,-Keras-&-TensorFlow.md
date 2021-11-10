@@ -81,18 +81,40 @@
 * TensorFlow 자체적인 Keras 구현인 **tf.keras** 를 bundle로 포함시킴. 이 구현은 backend로 tensorflow만 지원. 하지만 효율적인 data 적재와 전처리를 간편하게 수행할 수 있는 tensorFlow API등 유용한 기능등ㄹ이 더 제공됨. 
 * TensorFlow와 Keras 다음으로 인기 있는 deep learning library는 Facebook PyTorch임. PyTorch는 간결함과 훌륭한 문서 덕에 2018년에 급격히 인기가 높아짐
 #### Installing TensorFlow 2
-  * Building an Image Classifier Using the Sequential API
-  * Building a Regression MLP Using the Sequential API
-  * Building Complex Models Using the Functional API
-  * Using the Subclassing API to Build Dynamic Models
-  * Saving and Restoring a Model
-  * Using Callbacks
-  * Using TensorBoard for Visualization
-* Fine-Tuning Neural Network Hyperparameters
-  * Number of Hidden Layers
-  * Number of Neurons per Hidden Layer
-  * Learning Rate, Batch Size, and Other Hyperparameters
-* Exercises
+#### Building an Image Classifier Using the Sequential API
+* Keras를 사용하여 datasest 적재하기
+* Sequential API를 사용하여 Model 만들기
+  * kernel_inititalizer(**Kernel** 은 연결 가중치 행렬의 또 다른 이름)와 bias_initializer를 통해 가중치를 초기화 할 수 있음
+  * 가중치 행렬의 크기는 입력의 크기에 달려 있음, 이 때문에 Sequential model의 첫 번째 층을 추가할 때 input_shape 매개변수를 지정하는 것임. 그렇지만 입력 크기를 지정하지 않아도 Keras는 model을 build하기 전까지 입력 크기를 기달리 것임, model build는 실제 data를 주입할 때(예를 들어, 훈련 과정 중에) build() method를 호출할 때 일어남. model이 실제 build 되기 전에 층이 가중치를 가지지 않으면(summary() method 호출이나 model 저장 등의) 특정 작업을 수행할 수 없음. 따라서 model을 만들때 입력 크기를 알고 있다는 지정하는 것이 좋음
+* Model compile
+  * compile() method를 호출하여 손실 함수와 optimizer를 지정, 부가적으로 훈련과 평가시 계산할 지료를 추가로 지정
+  * label이 정수 하나로 이뤄져있고(즉, sample마다 target class index 하나가 있음. 여기서는 0~9사이의 정수), class가 배타적이면 sparse_categorical_crossentropy 손실 사용
+  * Sample마다 class별 target 확률을 가지다면(예를 들어 class 3dml rdudn [0., 0., 0., 1., 0., 0., 0., 0., 0.,0.]인 one-hot vector라면) categorical_crossentropy 손실 사용
+  * 하나 또는 그 이상의 이진 label을 가진 이진 분류라면 출력층에 softmax대신 sigmoid를 사용하고, binary_crossentropy 손실 사용
+* Model 훈련과 평가
+  * model을 훈련하려면 간단하게 fit() method 호출
+  * Keras는 epoch이 끝날 때마다 검증 set를 사용해 손실과 추가적인 측정 지표를 계산
+  * 훈련 set의 data가 특정 class에 편중되어 있다면 fit() method를 호출할때 class_weight 매개변수를 지정하는 것이 좋음. 빈도수가 적은 class는 높은 가중치를, 빈도수가 높은 class는 낮은 class를 부여
+  * Sample별로 가중치를 부여하고 싶다면 sample_weight 매개변수 지정
+  * class_weight와 sample_weight가 모두 지정되면 Keras는 두 값을 곱하여 사용
+  * validation_data tuple의 세 번째 원소로 검증 set에 대한 sample별 가중치를 지정할 수 도 있음 (class 가중치는 지정 못함)
+  * fit() method가 반환하는 History 객체는 훈련 parameter(history.params), 수행된 epoch list(history.epoch)가 포함됨. 이 객체의 가장 중요한 속성은 epoch이 끝날 때마다 훈련 set와 검증 set에 대한 손실과 측정한 지표를 담은 dictonary(history.history)임.
+  * 검증 손실은 epoch가 끝난 후 계산되고 훈련 손실은 epoch가 진행되는 동안에 계산되므로, 훈련 곡선은 epoch의 절반만큼 왼쪽으로 이동시켜 검증 곡선과 비교하는 것이 좋음.
+  * model의 성능이 만족스럽지 않다면 처음으로 돌아가 hyperparameter를 tuning. 맨 처음 확인할 것은 학습률, optimizer, 층의 개수, 층에 있는 neuron 개수, 은닉층이 사용하는 활성화 함수와 같은 model의 hyperparameter를 tuning. batch_size같은 다른 hyperparamter도 tuning
+  * model의 검증 정확도가 만족스럽다면 model을 상용 환경으로 배포하기 전에 evaluate() method를 사용하여 test set로 model을 평가하여 일반화 오차를 추정, 검증 set보다 test set에서 성능이 조금 낮은 것이 일반적. 왜냐하면 hyperparemeter를 tuning한 곳은 검증 set이기 때문에.. 그렇다고 test set에서 tuning하면 안됨. 일반화 오차를 매우 낙관적으로 추정하게 되므로..
+* Model을 사용해 예측을 만들기
+  * predict() method를 사용해 새로운 sample에 대한 예측 수행, predict_clsses() method를 사용해서 가장 높은 확률을 가진 class index를 추출할 수 있음
+#### Building a Regression MLP Using the Sequential API
+#### Building Complex Models Using the Functional API
+#### Using the Subclassing API to Build Dynamic Models
+#### Saving and Restoring a Model
+#### Using Callbacks
+#### Using TensorBoard for Visualization
+### Fine-Tuning Neural Network Hyperparameters
+#### Number of Hidden Layers
+#### Number of Neurons per Hidden Layer
+#### Learning Rate, Batch Size, and Other Hyperparameters
+### Exercises
 ## 11. Training Deep Neural Networks
   * The Vanishing/Exploding Gradients Problems
     * Glorot and He Initialization
