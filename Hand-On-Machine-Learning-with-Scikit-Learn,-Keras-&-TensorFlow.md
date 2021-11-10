@@ -219,8 +219,19 @@
 * 역전파 algorithm: 신경망의 모든 parameter에 대한 오차 함수의 gradient를 계산사며 경사 하강법 단계에서 이 gradient를 사용하여 각 parameter를 수정
 * **Gradient 손실(vanishing gradient)** : 경사 하강법이 하위층으로 진행될수록 gradient가 점점 작아지는 경우. 하위층의 연결 가중치를 변경되지 않은 채로 두어 수렴이 힘들어짐
 * **Gradient 폭주(exploding gradient)** : Gradient가 점점 커져서 여러 층이 비정상적으로 큰 가중치로 갱신되면 alogrithm은 발산(diverse)함
-
+* 원인 (2010년 Xavier Glorot과 Yoshua Bengio가 논문에 발표)
+  * logistic sigmoid 활성화 함수와 가중치 초기화 방법(평균이 0이고 표준편차가 1인 정규분포)의 조화. 이는 각 층에서 출력의 분산이 입력의 분산보다 더 커지게 됨. 신경망의 위쪽으로 갈수록 활성화 함수가 0이나 1에 수렴하게 되는데, 이는 logistic 함수의 평균이 0이 아니라 0.5라서 더욱 나뻐지게 됨(tanh함수는 평균이 0이므로 깊은 신경망에서 logistic함수 보다 조금 나음)
 #### Glorot and He Initialization
+* Glorot과 Bengio는 불안정한 gradient를 완화하기 위해서 다음과 같은 주장을 함
+  * 적절한 신호가 흐르기 위해서는 각 층의 출력에 대한 분산이 입력에 대한 분산과 같아야 한다
+  * 역방향에서 층을 통과하기 전과 후의 gradient 분산이 동일해야 한다.
+  * 실전에서 잘 동작하는 입증된 초기화 방법을 제안하고 이후 여러가지 초기화 방안들이 발표됨
+    
+    | 초기화 전략 | 활성화 함수 | 정규분포 |
+    | --- | --- | --- |
+    | Glorot | 활성화 함수 없음, tanh, logistic, softmax | 1/fan<sub>avg</sub> |
+    | He | ReLU 함수와 그 변종들 | 2/fan<sub>in</sub> |
+    | LuCun | SELU | 1/fan<sub>in</sub> |
 #### Nonsaturating Activation Functions
 #### Batch Normalization
 #### Gradient Clipping
