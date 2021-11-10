@@ -148,10 +148,66 @@
 * 학습 곡선 표시 및 비교, 계산 graph 시각화, 훈련 통계 분석, model 생성 image 확인 및 3D에 투영된 복잡한 다차원 data 시각화 및 자동 clustering등의 기능 제공
 * Tensorboard를 사용하려면 program을 수정하여 event file이라는 특별한 이진 log file에 시각화 하려는 data를 출력
 * TensorBoard callback 사용
+* TensorFlow는 tf_summary package로 저수준 API 제공. 
 ### Fine-Tuning Neural Network Hyperparameters
+* 신경망의 유연성은 단점이기도 함. 조정할 hyperparameter들이 많기 때문임.
+* 어떤 hyperparameter가 주어진 조합에 최적인지 알수 있을까? 한가지 방법은 많은 hyperparameter 조합을 시도해보고 어떤 것이 검증 set에서(또는 K-fold 교차 검증) 가장 좋은 점수를 내는지 확인
+  * GridSearchCV나 RandomSearchCV를 사용해 hyperparameter 공간을 탐색할 수 있음. 이렇게 하기 위해서는 Keras model을 scikit-learn 추정기처럼 보이도록 바꿔야함
+    1. 일련의 hyperparameter로 Keras model을 만들고 compile할 수 있는 함수 생성
+    2. 1번의 함수를 사용해서 KerasRegressor 객체 생성
+    3. scikit-learn 회귀 추정기처럼 fit() method로 model훈련, score() method로 평가, predict() method로 예측
+    4. model 하나를 훈련하고 평가하려는 것이 아니라 수백 개의 model을 훈련하고 검증 set에서 최상의 model을 선택해야 함. hyperparameter가 많으므로 Grid search보다는 Random search를 사용하는 것이 좋음. 은닉층 개수, neuron 개수, 학습률을 사용해 hyperparameter 탐색
+    5. 실행
+    6. 실행이 끝나면 Random search가 찾은 최상의 hyperparameter와 훈련된 model을 얻을 수 있음
+    7. 이 model을 저장하고 test set에서 평가하여 성능이 만족스럽다면 상용 환경에 배포
+  * 장정: 사용법이 어렵지 않고, 간단한 문제에 잘 동작
+  * 단점: 훈려에 시간이 많이 걸리고, 대규모 dataset으로 복잡한 model을 훈련할 때 탐색할 수 있는 hyperparameter 공간에 제약이 생김
+  * 방안:
+    * 탐색 과정을 수동으로 보조하여 문제 완화. 즉, hyperparameter 값의 범위를 크게하여 빠르게 첫번째 random search수행하고, 여기서 찾아진 hyperparameter 값을 중심으로 더 좁은 범위를 탐색. 역시 시간이 오래 걸림
+    * hyperparameter 공간을 탐색하는 여러 기법 사용
+      * 탐색 지역이 좋다고 판명될 때 더 탐색을 수행. 수동 작업 방식을 대신 관리하여 훨씬 적은 시간에 더 나은 solution을 만듦
+      * Hyperparameter 최적화 python library
+        * Hyperopt
+        * Hyperas, kopt, Talos
+        * Keras Tuner
+        * Scikit-Optimize(skopt)
+        * Spearmit
+        * Hyperband
+        * Sklearn_Deap
+      * Hyperparameter 최적화 python service
+        * [Google Cloud Hyperparameter Tuning Service](https://homl.info/googletuning)
+        * [Arimo] (https://arimo.com)
+        * [SigOpt] (https://sigopt.com)
+        * [Oscar] (https://oscar.calldesk.ai)
+* Hyperparameter tuning은 연구가 활발한 분야. 진화 Algorithm 등장. Google도 hyperparameter 탐색뿐 아니라 문제에 최적인 신경망 구조를 찾기 위해 진화 전략 사용(Google의 [AutoML service] (https://cloud.google.com/automl)
 #### Number of Hidden Layers
-#### Number of Neurons per Hidden Layer
+* 복잡한 문제에서는 심층 신경망이 얕은 신경망보다 **parameter 효율성(parameter efficiency)** 가 좋음.
+* 심층 신경망은 복잡한 함수를 modeling하는 데 얕은 신경망보다 훨씬 적은 수의 neuron을 사용하므로 동일한 양의 data를 훈련하는데 높은 성능 낼 수 있음
+  * 아래쪽 은닉층은 저순준 구조, 중간층은 중간 수준 구조, 위촉 은닉층과 출력층은 고수준 구조를 modeling함
+* 심층 신경망은 새로운 data 일반화에도 좋음
+  * **전이학습(transfer learning)**: 비슷한 작업에서 가장 뛰어난 성능을 낸 미리 훈련된 network 일부를 재사용하는 것, 훈련속도는 휠씬 빠르고, data는 훨씬 적게 필요
+#### Number of Neurons per Hidden Layer 
+* 입력층과 출력층의 neuron 개수는 해당 작업에 필요한 입력과 출력의 형태에 따라 결정
+* 대부분의 경우 모든 은닉층의 같은 개수의 neuron 사용, 또한 tuning할 hyperparameter가 층마다 한 개씩 아니 전체를 통틀어 한개를 사용. dataset마다 다르지만 다은 은닉층보다 첫번째 은닉층의 neuron수를 크게하는 것도 도움이 됨
+* 실전에서는 과적합까지 층의 개수와 neuron수를 늘리기 보다는 더 많은 층과 neuron을 가진 model을 선택하고, 과대적합되지 않도록 조기종료나 규제기법을 사용하는 것이 간단하고 효과적(stretch pants 방식)
+* 일반적으로 층의 neuron 수보다는 층 수를 늘리는 것이 이득
 #### Learning Rate, Batch Size, and Other Hyperparameters
+* 학습률
+  * 가장 중요한 hyperparameter
+  * 일반적으로 최적의 학습률은 최대 학습률의 절반정도. 
+  * 좋은 학습률을 찾는 한 가지 방법은 매우 낮은 학습률에서 시작하여 점진적으로 매우 큰 학습률까지 수백 번 반복하여 model을 훈련하는 것
+* Optimizer
+  * 고전적인 평범한 mini batch 경사 하강법보다 좋은 optimizer 선택과 optimizer의 hyperparameter tuning이 중요
+* batch 크기
+  * Model의 성능과 훈련시간에 영향
+  * 큰 batch 사용의 장점은 GPU와 같은 H/W 가속기를 효율적으로 활용할 수 있음. 초당 처리량이 증가됨
+  * GPU RAM에 맞는 가장 큰 batch 크기 사용을 권장. 실전에서 작은 batch에서 보다 성능이 떨어지는 경우도 있으니 주의. 한 가지 전략은 학습률 예열을 사용해 큰 batch 크기를 시도해보고 훈련이 불안정하거나 최종성능이 만족스럽지 않은 경우 작은 batch 크기 사용
+* 활성화 함수
+  * 일반적으로 ReLU 활성화 함수가 모든 은닉층에 좋은 기본 값
+  * 출력층의 활성화 함수는 수행 작업에 따라 달라짐
+* 반복 횟수
+  * Tuning이 필요없으며, 대시 EarlyStopping사용
+* 최적의 학습률은 다른 hyperparameter에 의존적. 특히 batch 크기에 영향을 받음. 따라서 다른 hyperparameter를 수정하면 반드시 학습률도 tuning해야 함
 ### Exercises
 ## 11. Training Deep Neural Networks
   * The Vanishing/Exploding Gradients Problems
