@@ -394,7 +394,13 @@
 | Optimizer | momentum(or RMSProp, Nadam)
 | 학습률 schedule | 1 Cycle |
 [ 자기 정규활르 위한 DNN 설정 ]
-
+* 입력 특성을 정규화 하라
+* 비슷한 문제를 해결한 model을 찾을 수 있다면 사전 훈련된 신경망 재사용을 해봐라
+* label 없은 data가 많다면 비지도 사전훈련을 사용해 봐라
+* 비슷한 작업을 위한 label된 data가 많다면 보조 작업에서 사전 훈련을 수행할 수 있다.
+* 희소 model이 필요하다면 L1규제를 사용하라(훈련된 가중치를 0으로 만듬). 매우 희소한 model이 필요하면 Tensorflow model 최적화 toolkit(TF-MOT)를 사용할 수 있음
+* 빠른 응답을 하는 model이 필요하면 층 개수를 줄이고, batch 정규화 적용, LeakyReLU나 ReLU와 같은 빠른 활성화 함수 사용. 부동 소수정 정밀도를 낮추거나(32 -> 16 -> 8) TF-MOT를 사용할 수 있음
+* 위험에 민감하고 속도가 매우 중요하지 않은 application에서는 성능 향상과 불확실성 추정/신뢰할 수 있는 확률 추정을 위해 MC-Dropout을 사용할 수 있음
 ### Exercises
 ## 12. Custom Models and Training with TensorFlow
   * A Quick Tour of TensorFlow
