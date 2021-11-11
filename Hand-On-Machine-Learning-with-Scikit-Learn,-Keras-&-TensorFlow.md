@@ -266,24 +266,135 @@
 * Batch 정규화는 model의 복잡도를 키우고, 실행 시간 면에서도 손해지만 다행히 훈련이 끝난 후 이전 층과 batch 정규화 층을 합쳐 실행 속도 저하를 피할 수 있음.
 * Batch 정규화를 사용할 때 epoch마다 더 많은 시간이 걸려 훈련이 오래 걸릴 수 있지만 수렴이 훨씬 빨라지므로 보통 상쇄됨. 따라서 더 작은 epoch으로 동일한 성능에 도달할 수  있음
 * Keras로 Batch 정규화 구현하기
+  * 은닉층의 활성화 함수 전이나 후에 BatchNormalization 층 추가
+  * Batch 정규화 층은 입력마다 네 개의 parameter γ, β, μ, σ를 추가. 마지막 두개  parameter μ, σ는 이동 평균으로 역전파로 학습되지 않음
+  * 활성화 삼수 전에 batch 정규화 층을 추가하려면 은닉층에서 활성화 함수를 지정하지 말고 batch 정규화 층 뒤에 별도의 층으로 추가해야 함.
+  * 중요 parameter는 momentum과 axis가 있음
+  * Batch 정규화 층은 훈련 도중과 훈련이 끝난 후에 수행되는 계산이 다름. 훈련 동안에는 batch 통계를 사용하고 훈련이 끝난 후에는 '최종' 통계를 사용
+  * BatchNormalization은 심층 신경망에서 매우 널리 사용하는 층이 되었고, 보통 모든 층 뒤에 batch 정규화가 있다고 가정하므로 종종 신경망 그림에서 빠져 있음
 #### Gradient Clipping
+* **Gradient Clipping** : 역전파 될때 일정 임계값을 넘어서지 못하게 gradient를 잘라 폭주를 완화하는 방법. 순환 신경망에는 Batch 정규화를 적용하기 어려워 이 방법을 많이 사용
+* Keras에서 gradient clipping을 구현하려면 optimizer를 만들때 clipvalue와 clipnorm 매개 변수 지정
+  * 임계값은 hyperparameter로 tuning할 수 있음
+  * gradient vector의 방향을 바꿀 수 있음
+  * gradient clipping이 gradient vector의 방향을 바꾸지 못하게 하려면 clipvalue대신 clipnorm 지정
+  * 훈련하는 동안 gradient가 폭주한다면 다른 임계값으로 값과 norm을 모두 사용할수 있다.(tensorboard를 사용해서 gradient 크기 추적). 그리고 검증 set에서 어떤 방식이 가장 좋은 성과를 내는지 확인
 ### Reusing Pretrained Layers
+* **전이 학습(transfer learning)** : 처음부터 DNN을 훈련하지 않고 해결하려는 것과 비슷한 유형의 문제를 처리한 신경망이 이미 있는지 찾아본 다음. 그 신경망의 하위층 재사용. 훈련 속도를 크게 높일 뿐 아니라 훈련 data도 크게 줄임
+* 일반적으로 전이 학습은 저수준 특성이 비슷한 입력에서 잘 동작함
+* 작업이 비슷할수록 (낮은 층부터 시작해서) 더 많은 층을 재사용. 아주 비슷한 작업이라면 모든 은닉층을 유지하고 출력층만 교체
+* 사용 방법
+  1. 재사용하는 층을 모두 동결
+  2. model을 훈련하고 성능 평가
+  3. 맨 위에 있는 한 두개 은닉층을 동결 해제하고 역전파를 통해 가중치 조정하여 성능이 향상되는지 확인
+* 훈련 data가 많을수록 많은 층의 동결 해제 가능. 재사용 층의 동결 해제할 때는 학습률을 줄이는 것이 좋음
+* 만약 좋은 성능이 안나고 훈련 data가 적다면 상위 은닉층을 제거하고 남은 은닉층 동결. 이런 식으로 재사용할 은닉층의 적절한 개수를 찾을 때까지 반복
+* 훈련 data가 아주 많다면 은닉층을 제거하는 대신 다른 것을 바꾸거나 더 많은 은닉층 추가 가능
 #### Transfer Learning with Keras
+* 순서 예시
+  1. model A로부터 model B 생성 후 필요한 층 추가
+    * model B 훈련시 model A가 영향을 받으므로 이를 피하려면 clone_model() method로 구조 복제 후 set_weight() method로 가중치 설정
+  2. 처음 몇번의 epoch동안 재사용 층을 동결하고 새로운 층에게 적절한 가중치 학습시간 부여
+    * 층의 trainable 속성 False로 설정
+  3. 재사용된 층의 동결을 해제하고 정밀 tuning을 위해 model B 훈련 계속
+    * 재사용된 층의 동결은 해제한 후에는 학습률을 낮추는 것이 좋음
+* 층을 동결하거나 동결을 해제한 후 반드시 model을 compile해야 함. 왜냐하면 compile() method가 model에서 훈련될 가중치를 모으기 때문
+* 전이 학습은 조금 더 일반적인 특성을 (특히 아래쪽 층에서)감지하는 경향이 있는 심층 합성공 신경망에서 잘 동작함
 #### Unsupervised Pretraining
+* blahblahblah~~정리 필요
 #### Pretraining on an Auxiliary Task
+* blahblahblah~~정리 필요
 ### Faster Optimizers
+* 훈련 속도를 높이는 네 가지 방법
+  1. 연결 가중치 초기화
+  2. 좋은 활성화 함수
+  3. Batch 정규화
+  4. 전이 학습
+  5. 더 빠른 Optimizer
 #### Momentum Optimization
-#### Nesterov Accelerated Gradient
-#### AdaGrad 
+* Keras에서 SGD optimizer에 momentum 매개변수 할당
+#### Nesterov Accelerated Gradient(NAG)
+* NAG는 일반적으로 기본 momentum 최적화보다 훈련 속도가 빠름
+* Kreas에서 SGD optimizer 생성시 use_nesterov=True 지정
+#### AdaGrad
+* 가장 가파는 차원을 따라 gradient vector의 scale를 감소 시킴
+* **적응적 학습률(adaptive learning rate)**학습률을 감소시키지만 경사가 완만한 차원보다 가파른 차원에 대해서 더 빠르게 감소. 전역 최적점 방향으로 더 곧장 가도록 갱신하는데 도움
+* 간단한 2차 방적식 문제는 잘 동작하지만 훈련시 너무 일찍 멈추는 경우가 종종 발생
+* Keras에 Adagrad optimizer가 있지만 심층 신경망에는 사용하지 말아야 함. (선형 회귀 같은 간단한 작업에는 효과적일 수 있음
 #### RMSProp
+* 훈련 시작부터의 모든 gradient가 아닌 가장 최근 반복에서 비롯된 gradient만 누적하여 AdaGrad의 문제점 해결
+* Keras에서 RMSprop optimizer
 #### Adam and Nadam Optimization
+* **Adam (적응적 momentum 추정(adaptive momentum estimation))** : momentum optimizer와 RMSProp optimizer를 합친 것
+* Keras에서 Adam 사용
+* AdaMax: Adam의 변종 optimizer: Adam + NAG
+* Nadam: Adam의 변종 optimizer
+
+| Class | 수렴 속도 | 수렴 품질 |
+| --- | --- | --- |
+| SGD | * | *** |
+| SGD(momentum=...) | ** | *** |
+| SGD(momentum=..., nesterov=True) | ** | *** |
+| Adagrad | *** | *(너무 일찍 멈춤) |
+| RMSProp | *** | **또는 *** |
+| Adam | *** | **또는 *** |
+| Nadam | *** | **또는 *** |
+| AdaMax | *** | **또는 *** |
+
 #### Learning Rate Scheduling
+* **거듭제곱 기반 scheduling(power scheduling)**
+* **지수 기반 scheduling(exponetial scheduling)**
+* **구가별 고정 scheduling(piecewise scheduling)**
+* **성능 기반 scheduling(performance scheduling)**
+* **1 cycle scheduling(1 cycle scheduling)**
+
 ### Avoiding Overfitting Through Regularization
+* 심층 신경망은 수만 개에서 수백만 개의 parameter를 가지고 있어 매우 자유도가 높아 복잡한 dataset을 학습할 수 있지만 훈련 set에 과대적합 되기 쉬우며 이를 방지하기 위해서 규제가 필요
+* 조기 종료는 최상의 규제 방법 중 하나. Batch 정규화는 gradient 문제를 위해 고안 되었지만 괜찮은 규제 방법도 됨
 #### ℓ1 and ℓ2 Regularization
+* L1 규제: 신경망의 연결 가중치 제한하기 위해 사용(많은 가중치가 0)
+* L2 규제: 희소 model을 만들기 위해 사용
+* keras_regularization.l1(), keras.regularization.l2(), keras.regularization.l1_l2()
+* 일반적으로 network의 모든 은닉층에 동일한 활성화 함수, 동일한 초기화 전략, 동일한 규제를 적용하기 때문에 매개변수 값이 반복되는 경우가 많음 이는 code를 읽기 어렵게 만들고 bug를 만들기 쉬움. 이를 피하기 위해 반복문을 사용하도록 code를 refactoring 또는 Python의 functools.partial()함수를 사용하여 기본 매개변수 값을 사용하여 함수 호출을 감쌈
 #### Dropout
+* 신경망의 인기있는 규제 방법 중 하나.
+
+* Dropout으로 훈련된 neuron은 이웃한 neuron에 맞춰 적응할 수 없으며 자기 자신이 유용해져야함. 이런 neuron들은 입력 neuron에 지나치게 의존하지 않고 모든 입력 neuron에 주의을 기울이게 되어 입력값의 작은 변화에 덜 민감해짐. 결국 더 안정적인 network가 되어 일반화 성능이 향상됨
+* Dropout은 각 훈련 step에서 고유의 model이 생성된다고 생가해되 됨. 결과적으로 만들어진 신경망은 이 모든 신경망을 평균한 ensemble로 볼수 있음
+* 일반적으로 (출력층을 제외한) 맨 위의 층부터 세 번째 층까지 있는 neuron에만 dropout을 적용
+* Dropout은 훈련하는 동안에만 활성화 되므로 훈련 손실과 검증 손실을 비교하면 오해를 일으킬 수 있음. 특히 비슷한 훈련 손실과 검증 손실을 얻더라도 model이 훈련 set에 과대적합될 수 있으므로 훈련이 끝난 뒤 dropout을 배고 훈련 손실을 평가해야 함
+* dropout 비율 model이 과적합되면 증가, 과소적합되면 감소. 층이 클 때는 비율을 증가, 작은 때는 감소
+* 최신 신경망 구조는 마지막 은닉층 뒤에 dropout 사용
+* dropout은 훈련을 느리게 만드는 경향이 있지만 성능을 향상시키므로 가치가 있음
+* Keras에서는 keras.layers.Dropout 사용
 #### Monte Carlo (MC) Dropout
+* blahblahblah~~정리 필요 
 #### Max-Norm Regularization
+* 각각의 neuron에 대해 입력 가중치 w가 ||w||<sub>2</sub><=r이 되도록 제한(r은 max-norm규제 hyperparameter, ||.||는 l2 norm)
+* max-norm규제는 (Batch 정규화를 사용하지 않았을 떄)불안정한 gradient 문제를 완화
+* keras에서 keras.constraints.max_norm() 함수를 사용하여 Dense()의 kernel_constraint 매개 변수 지정(사용자 정의 규제 함수를 지정할 수 있음). bias_constraint 매개변수를 이용해서 편향을 규제할 수 도 있음
 ### Summary and Practical Guidelines
+
+| hyperparameter | 기본값 |
+| --- | --- |
+| kernel 초기화 | He |
+| 활성화 함수 | ELU |
+| 정규화 | 얕은 신경망: 없음, 깊은 신경망: batch 정규화 |
+| 규제 | 조기 종료(필요하면 L2규제 추가) |
+| Optimizer | momentum(or RMSProp, Nadam)
+| 학습률 schedule | 1 Cycle |
+[ 기본 DNN 설정 ]
+
+| hyperparameter | 기본값 |
+| --- | --- |
+| kernel 초기화 | Lecun |
+| 활성화 함수 | SELU |
+| 정규화 | 없음 |
+| 규제 | 필요하다면 α dropout |
+| Optimizer | momentum(or RMSProp, Nadam)
+| 학습률 schedule | 1 Cycle |
+[ 자기 정규활르 위한 DNN 설정 ]
+
 ### Exercises
 ## 12. Custom Models and Training with TensorFlow
   * A Quick Tour of TensorFlow
