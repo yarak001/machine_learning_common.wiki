@@ -255,7 +255,17 @@
     * 신경망이 과대적합 되었다면 RReLU, 훈련 set가 아주 크다면 PReLU 포함
     * ReLU는 지금까지 가장 널리 사용되는 활성화 함수이므로 속도가 중요하다면 선택
 #### Batch Normalization
-* **Batch 정규화(Batch normalization(BN))** : 각 층에서 활성화 함수를 통과하기 전이나 후에 연산을 하나 추가. 이 연산은 단순하게 입력을 원점에 맞추고 정규환 한 다음. 각 층에서 두 개의 새로운 parameter로 결과값의 scale을 조정하고 이동시킴
+* **Batch 정규화(Batch normalization(BN))** : 각 층에서 활성화 함수를 통과하기 전이나 후에 연산을 하나 추가. 이 연산은 단순하게 입력을 원점에 맞추고 정규환 한 다음. 각 층에서 두 개의 새로운 parameter로 결과값의 scale을 조정하고 이동시킴. 많은 경우 신경망의 첫 번째 층으로 batch 정규롸를 추가하면 훈련 set를 표준화할 필요가 없음
+* 입력 data를 원점에 맞추고 정규화하려면 algorithm은 평균과 표준편차를 추정해야 함. 이를 위해 mini batch에서 입력의 평균과 표준편차를 평가(그래서 이름이 batch 정규화)
+* 훈련하는 동안 배치 정규화는 입력을 정규화한 다음 scale을 조정하고 이동시킴. 그렇다면 test시에는? 아마 sample batch가 아니라 sample 하나에 대한 예측을 만들어야 함. 한가지 방법은 훈련이 끝난 후 전체 훈련 dataset를 신경망에 통과시켜 batch 정규화층의 각 입력에 대한 평균과 표준편차를 계산. 예측할 때 batch 입력 평균과 표준편차로 이 '최종'입력 평균과 표준편차를 대신해서 사용할 수 있음
+* 그러나 대부분 batch 정규화 구현은 층의 입력 평균과 표준편차의 이동 평균을 사용해 훈련하는 동안 최종 통계를 추정. Keras의 **BatchNormalization**층은 이를 자동으로 수행.
+* 정리
+  * Batch 정규화 층마다 네 개의 parameter vector가 학습됨. γ(출력 scale vector), β(출력 이동 vector)는 일반적인 역전파를 통해 학습됨. μ(최종 입력 평균 vector), σ(최종 입력 표준편차 vector)는 지수 이동 평균을 통해 추정됨. μ와 σ는 훈련하는 동안 추정되지만 훈련이 끝난 후 사용 됨
+* Image net 분류 작업에서 큰 성과를 냄. Gradient 소실 문제가 크게 감소하여 tanh, logistic 활성화 함수 같은 수렴성을 가진 활성화 함수를 사용할 수 있음. 가중치 초기화에 network가 훨씬 덜 민감.
+* Batch 정규화는 규제와 같은 역할을 하여 dropout과 같은 다른 규제 기법의 필요성을 줄여줌
+* Batch 정규화는 model의 복잡도를 키우고, 실행 시간 면에서도 손해지만 다행히 훈련이 끝난 후 이전 층과 batch 정규화 층을 합쳐 실행 속도 저하를 피할 수 있음.
+* Batch 정규화를 사용할 때 epoch마다 더 많은 시간이 걸려 훈련이 오래 걸릴 수 있지만 수렴이 훨씬 빨라지므로 보통 상쇄됨. 따라서 더 작은 epoch으로 동일한 성능에 도달할 수  있음
+* Keras로 Batch 정규화 구현하기
 #### Gradient Clipping
 ### Reusing Pretrained Layers
 #### Transfer Learning with Keras
