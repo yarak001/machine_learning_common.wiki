@@ -404,12 +404,34 @@
 ### Exercises
 ## 12. Custom Models and Training with TensorFlow
   * A Quick Tour of TensorFlow
-  * Using TensorFlow like NumPy
-    * Tensors and Operations
-    * Tensors and NumPy
-    * Type Conversions
-    * Variables
-    * Other Data Structures
+    * TensorFlow 요약
+      * 핵심 구조는 numpy와 비슷하지만 GPU지원
+      * 분산 computing 지원
+      * 일종의 JIT(just-in-time) compiler 포함. 속도 향상이 memory 최적화를 위해서 계싼 최적화함. Python 함수에서 **계산 graph(computation graph)** 추출후 최적화하고 효율적으로 실행
+      * 계산 graph는 platform 중립적 format으로 어떤 환경에서든 사용 가능
+      * 자동미분과 고성능 Optimizer를 제공하므로 모든 종류의 손실 함수를 쉽게 최소화 할 수 있음
+    * Tensorflow CPU, GPU, TPU 사용가능
+    * 하나의 library 그 이상으로 광범위한 생태계를 가짐
+      * 시각화: tensorboard
+      * 제품화 library 모음: [TFX(TensorFlow Extended)](https://tensorflow.org/tfx). data 시가고하, 전처리, model 분석, serving등이 포함됨
+      * 사전 훈련된 신경망: **[TensorFlow Hub]++
+      * [TensorFlow model 저장소](https://github.com/tensorflow/models)
+      * TensorFlow Resource page: [1](https://www.tensorflow.org/resources), [2](https://github.com/jtoy/awesome-tensorflow)
+
+### Using TensorFlow like NumPy
+* TensorFlow API는 tensor를 순환시킴
+* tensor는 한 연산에서 다른 연산을 흐름. 그래서 TensorFlow
+* tensor는 ndarray와 매우 유사. 일반적으로 다차원 배열(scalar값도 가질 수 있음)
+#### Tensors and Operations
+* tf.constant()로 생성
+* tf.Tensor는 shape와 type을 가짐
+* index 참조 numpy와 배우 비슷
+* 모든 종류의 tensor 연산 가능
+
+#### Tensors and NumPy
+#### Type Conversions
+#### Variables
+#### Other Data Structures
   * Customizing Models and Training Algorithms
     * Custom Loss Functions
     * Saving and Loading Models That Contain Custom Components
