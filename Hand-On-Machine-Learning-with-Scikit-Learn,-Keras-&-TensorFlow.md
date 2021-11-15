@@ -427,9 +427,11 @@
 * tf.Tensor는 shape와 type을 가짐
 * index 참조 numpy와 배우 비슷
 * 모든 종류의 tensor 연산 가능
-
 #### Tensors and NumPy
+* Tensor와 Numpy는 함께 사용하기 편함
+* Numpy는 기본적으로 64bit 정밀도를 사용하지만, TensorFlow는 32bit 정밀도를 사용. 일반적으로 신경망은 32bit 정밀도로 충분하고 더 빠르고 memory도 적게 사용. Numpy 배열을 tessor로 만들때 dtype=tf.float32로 지정해야 함
 #### Type Conversions
+* Type 변환은 성능을 크게 감소 시킬 수 있고, type이 자동으로 변화면 사용자가 눈치채지 못 할 수 있음. TensorFlow는 어떤 type 변환도 자동으로 수행되지 않음
 #### Variables
 #### Other Data Structures
   * Customizing Models and Training Algorithms
