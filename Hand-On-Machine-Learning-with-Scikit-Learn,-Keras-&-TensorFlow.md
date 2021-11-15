@@ -431,23 +431,72 @@
 * Tensor와 Numpy는 함께 사용하기 편함
 * Numpy는 기본적으로 64bit 정밀도를 사용하지만, TensorFlow는 32bit 정밀도를 사용. 일반적으로 신경망은 32bit 정밀도로 충분하고 더 빠르고 memory도 적게 사용. Numpy 배열을 tessor로 만들때 dtype=tf.float32로 지정해야 함
 #### Type Conversions
-* Type 변환은 성능을 크게 감소 시킬 수 있고, type이 자동으로 변화면 사용자가 눈치채지 못 할 수 있음. TensorFlow는 어떤 type 변환도 자동으로 수행되지 않음
+* Type 변환은 성능을 크게 감소 시킬 수 있고, type이 자동으로 변화면 사용자가 눈치채지 못 할 수 있음. TensorFlow는 어떤 type 변환도 자동으로 수행되지 않음. 호환되지 않는 type의 tensor로 연산실행시 예외 발생
+* tf.cast()
 #### Variables
+* tf.Tensor는 변경 불가능한 객체
+* tf.Variable 값 변경 가능
+* tf.Variable은 tf.Tensor와 비슷, assign() method로 값 할당, 원소 slice후 assing() method나 scatter_updata(), scatter_nd_update() method로 개별 원소 수정 가능
 #### Other Data Structures
-  * Customizing Models and Training Algorithms
-    * Custom Loss Functions
-    * Saving and Loading Models That Contain Custom Components
-    * Custom Activation Functions, Initializers, Regularizers, and Constraints
-    * Custom Metrics
-    * Custom Layers
-    * Custom Models
-    * Losses and Metrics Based on Model Internals
-    * Computing Gradients Using Autodiff
-    * Custom Training Loops
-  * TensorFlow Functions and Graphs
-    * AutoGraph and Tracing
-    * TF Function Rules
-  * Exercises
+* tf.SparceTensor
+** 희소 tensor, 대부분 0으로 채워진 tensor를 효율적으로 나타냄.
+* tf.TensorArray
+** Tensor의 list, 기본적으로 고정된 길이를 가지지만 동적으로 바꿀 수 있음. list에 포함된 모든 tensor는 크기와 type이 동일
+* tf.RaggedTensor
+** list의 list, Tensor에 포함된 값은 동일한 data type을 가져야 하지만, list의 길이는 다를 수 있음
+* String Tensor
+* set
+** 집합은 일반적인 tensor(또는 희소 tensor)를 나타냄
+* queue
+** 단계별로 tensor를 저장
+## Customizing Models and Training Algorithms
+### Custom Loss Functions
+* Huber 손실: 회귀 model을 훈련하는데 훈련 set에 잡음 data가 조금 있는 경우 손실함수로 사용 (MSE는 큰 오차에 너무 과한 벌칙을 가하기 때문에 정확하지 않은 model 생성, MAE는 이상치에 관대하여 훈련이 수렴되지까지 시간이 걸리고, 정밀하게 훈련되지 않음
+mapping해야 함
+### Saving and Loading Models That Contain Custom Components
+* Keras가 함수 이름을 저장하므로 사용자 정의 손실 함순를 저장한 model은 아무 이상 없이 저장됨
+* Model을 load할 때는 함수 이름과 실제 함수를 mapping한 dictionary 전달해야 함. 좀더 일반적으로 사용자 정의 객체를 포함한 model을 load할 때는 그 이름과 객체를 
+* model을 저장할 때는 손실 함수의 매개변수 값이 저장되지 않으므로, model을 load할때 값을 지정해야함 
+* 또는 keras.losses.Loss class를 상속하고 get_config() method를 구현해야 함
+** model을 저장할 때 Keras는 손실 객체의 get_config() method를 호출하여 반환된 설정을 HDF5 file에 JSON형태로 저장. model을 load하면 HuberLoss class의 from_config() class method 호출. 이 method는 기본 손실 class(Loss)에 구현되어 있고 생성자에게 **config 매개변수를 전달하여 class instance를 생성
+
+### Custom Activation Functions, Initializers, Regularizers, and Constraints
+* 손실, 규제, 제한, 초기화, 지표, 활성화 함수, 층, model과 같은 대부분의 Keras 기능은 customizing 가능
+* 대부분 적절한 입력과 출력을 가진 간단한 함수를 작성하면 됨, 매개변수는 정의하려는 함수의 종류에 따라 달라짐
+* 함수가 model과 함께 저장해야 할 hyperparameter를 가지고 있다면 keras.regularizers.Regularizer, keras.constraints.Contraint, keras.initializers.Initializer, keras.layers.Layer와 같이 적절한 class를 상속
+* 손실, 층, model의 경우 call() method를 구현해야 함
+* 규제, 초기화 ,제한의 경우 __call()__ method를 구현해야 함
+### Custom Metrics
+* 손실은 model을 훈련하기 위해 경사 하강법에서 사용하므로 미분 가능해야 하고 gradient가 모든 곳에서 0이 아니여야 함.
+* 지표는 model을 평가해야 함. 지표는 훨씬 이해하기 쉬어야 함. 미분이 가능하지 않거나 모든 곳에서 gradient가 0이어도 괜찮음
+* **streamingㅈ metric or stateful metric** : 배치마다 점진적으로 update되는 지표
+* kears.metrics.Metric class를 상속하여 streaming 지표 생성
+
+### Custom Layers
+* 가중치가 필요 없는 사용자 정의 층을 만들기 위한 가장 간단한 방법은 python 함수를 만든 후 keras.layers.Lambda층으로 감쌈. 이 층은 sequential API, subclassing API에서 보통의 층과 동일하게 사용. 또는 활성화 함수로도 사용 가능
+* 가중치가 있는 층을 만들려면 keras.layers.Layer를 상속
+  ** 생성자: 모든 hyperparameter를 매개변수로 받음(**kargs로 매개변수를 추가하는 것도 중요). 부모 생성자를 호출하면서 kwargs를 전달. 이를 통해 input_shape, trainable, name과 같은 기본 매개변수를 처리. hyperparameter를 속성으로 저장하고 activation 매개변수를 적절한 활성화 함수로 설정
+  ** build(): 가중치마다 add_weight()를 호출하여 층의 변수를 생성. 층이 처음 사용될 때 호출됨. 이 시점에는 keara가 layer의 입력 크기를 알고 있으므로 build() method로 크기를 전달 build() method (반드시) 끝에서 부모의 build() method를 호출해야 함. 이를 통해 층이 만들어졌다는 것을 Keras가 인식(self.built=True로 설정됨)
+  ** call(): 해당 layer에서 필요한 연산 수행
+  ** computer_output_shape(): 출력 크기를 반환
+  ** get_config(): 설정을 저장
+* 동적인 layer을 제외하고 tf.keras가 자동으로 출력 크기를 추측할 수 있다면 compute_output_shape() method 생략 가능
+* 훈련과 test에서 다르게 동작하는 층(e.g.: Dropout, BatchNormalization) 이 필요하다면 call() method에 training 매개변수를 추가하여 훈련인지 test인지를 결정
+### Custom Models
+* keras.Model class를 상속하여 생성자에서 층과 변수를 만들고 model이 해야 하 작업을 call() method에 구현
+* save() method를 사용해 model을 저장하고, keras.models.load_model() method를 사용해 저장된 model을 load하고 싶다면 get_config() method구현. 또한 save_weights(), load_weights() method를 사용해 가중치 저장 및 load
+* Model class는 Layer class의 sub class. compile(), fit(), evaluate(), predict() 추가적인 기능이 있음. get_layers(), save() tehod가 있음
+* Layer층을 Model처름 정의 가능하나. 일반적으로 model 안의 내부 구성 요소(즉, model의 층이나 재사용 가능한 층의 block)를 model(훈련 대상 객체)와 구분하는 것은 당연
+### Losses and Metrics Based on Model Internals
+* blahblahblah~~정리 필요
+### Computing Gradients Using Autodiff
+* blahblahblah~~정리 필요
+### Custom Training Loops
+* blahblahblah~~정리 필요
+### TensorFlow Functions and Graphs
+#### AutoGraph and Tracing
+#### TF Function Rules
+### Exercises
 ## 13. Loading and Preprocessing Data with TensorFlow
   * The Data API
     * Chaining Transformations
