@@ -494,8 +494,32 @@ mapping해야 함
 ### Custom Training Loops
 * blahblahblah~~정리 필요
 ### TensorFlow Functions and Graphs
+* TensorFlow1에서 Graph는 TensorFlow 핵심이지만 복잡도가 높았음. TensorFlow2에도 있지만 이전만큼 핵심적이지 않고 사용하기 쉬움
+* tf.function() or @tf.function
+  ** Python 함수를 TensorFlow 함수로 변경. 반환 값은 tensor임. 원본 Python함수는 python_function 속성을 참조
+  ** 함수에서 수행되는 계산을 분석하고 동일한 작업을 수행하는 계산 graph를 생성
+  ** TensorFlow는 사용하지 않은 계싼을 제거하고 표현을 단순화
+  ** 최적화된 graph가 준비되면 TensorFlow함수는 적절한 순서에 맞춰(가능하면 병렬로) graph내의 연산을 효율적으로 실행 -> 일반적으로 원본 Python함수보다 빠름 (특히 복잡한 연산에서 더 빠름). Python 함수를 더 빠르게 실행하려면 TensorFlow함수로 변환하라!!
+* 사용자 정의 손실, 지표, 층 또는 어떤 사용자 정의 함수를 작성하고 이를 Keras model에 사용할 때 keras는 이 함수를 자동으로 TensorFlow 함수로 변환(tf.function() 필요 없음. 자동 변환을 막으려면 사용자 정의 층이나 model을 마들대 dynamic=True로 지정 또는 model compile() method 호출시 run_eagerly=True지정)
+* TensorFlow 함수는 호출에 사용되는 입력 크기와 data type에 맞춰 매번 새로운 graph생성(매개변수 값이 tensor인 경우만 해당. Python값은 매번 생성) -> 다형성(polymorphism) 처리
+* Python 값으로 TensorFlow 함수를 여러 번 호출하면 program이 느려지고 memory 사용량이 증가함. 층의 neuron개수와 같은 hyperparameter처럼 몇 개의 고유한 값이 있은 경우에만 매개변수 값에 Python값을 사용. 이렇게 해야 TensorFlow model을 최적화 할 수 있음.
+
 #### AutoGraph and Tracing
+* Graph 생성 순서
+  1. ** AutoGraph ** : Python 함수 source code 분석 후 순환문 및 제어문을 찾은 후 TensorFlow 연산으로 변경하여 upgrade 함수 생성
+  2. TensorFlow가 1번 단계에서 생성된 upgrade 된 함수 호출. 매개변수 값을 전달하는 대신 값이 값이 없고 이름, data type, 크기만 가지는 **Symbolic Tensor**전달
+  3. 2번의 호출은 **Graph mode** 로 실행. 즉 TensorFlow 연산이 해당 연산을 나타내고 tensor를 출력하기 위해 graph에 node 추가(**Eager execution** or **Eager mode** 와 반대 개념) => 어떤 연산도 하지 않음
+  4. Tracing 과정을 통해 최종 graph 생성
+ 
 #### TF Function Rules
+* 대부분의 경우 TensorFlow 연산을 수행하는 Python 함수를 TensorFlow 함수로 바꾸는 것은 간단. @tf.function decorator를 사용하면 TensorFlow가 알아서 처리
+* 규칙
+  1. Numpy등 표준 library를 포함하여 다른 library를 호출하면 tracing 과정에서 실행됨. 즉 graph에 포함되지 않음
+  2. 다른 Python 함수나 TensorFlow 함수를 호출할 수 있음. 이 함수들의 연산을 감지하므로 동일한 규칙을 따름. 이런 함수들은 @tf.fuction decorator를 적용할 필요 없음
+  3. 함수에서 TensorFlow 변수를 만든다면 처음 호출될 때만 수행되어야 함. 그렇지 않으면 예외 발생. TensorFlow 함수 밖에서 생성하는 것이 좋음. 변수 값 할당은 = 대신 assign() method 사용
+  4. Python 함수의 source code는 TensorFlow에서 사용가 가능해야 함
+  5. TensorFlow는 tensor나 dataset을 순회하는 for문만 감지. for i in range(x) 대신 for i in tr.range(x) 사용. 그렇지 않으면 graph에 표현 안됨
+  6. 성능면에서 반복문보다는 가능한한 vector 구현 사용 추천 
 ### Exercises
 ## 13. Loading and Preprocessing Data with TensorFlow
   * The Data API
