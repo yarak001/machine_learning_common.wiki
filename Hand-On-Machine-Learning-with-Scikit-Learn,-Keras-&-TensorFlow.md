@@ -567,11 +567,17 @@ mapping해야 함
   * 특성 map을 down sampling하여 특성 map의 크기를 줄이는 연산. 일반적으로 최대 pooling과 평균 pooling이 사용됨
   * Kernel과 stride 개념을 가짐. 그렇지만 학습해야 할 가중치가 없으며 연산 후 channel 수가 변하지 않음
 #### Filters
+* 상위 참조
 #### Stacking Multiple Feature Maps
+* 상위 참조
 #### TensorFlow Implementation
+* 상위 참조
 #### Memory Requirements
+* 상위 참조
 ### Pooling Layers
+* 상위 참조
 #### TensorFlow Implementation
+* 상위 참조
 ### CNN Architectures
 #### LeNet-5
 #### AlexNet
@@ -584,25 +590,33 @@ mapping해야 함
 ### Using Pretrained Models from Keras
 ### Pretrained Models for Transfer Learning
 ### Classification and Localization
+* 물체의 위치를 추정하는 것은 회귀 작업. 물체 주위의 bounding box를 예측하는 일반적인 방법은 물체 중심의 수평, 수직 좌표와 높이, 너비를 예측하는 것
+* image bounding box 작업(label은 만드는 것은 machine learning project에서 가장 어렵고 비용이 많이 드는 작업중 하나)
+  * Open source: VGG Image Annotator, LabelImg, OpenLabeler, ImageLab
+  * 유료 제품: LabelBox, Supervisely
+  * Crowd sourcing platform: Amazon machanical turk -> image가 매우 많은 경우. 여러 절차가 필요하므로 꼭 필요한지 확인해야 함
+* **IoU(intersection over union)** : bounding box에 대한 성능지표. 예측한 bounding box와 target bounding box사이의 중첩되는 영역을 전체 영역으로 나눈 것. tf.keras.metrics.MeanIoU
 ### Object Detection
+* **객체 탐지(Object detection)**: 하나의 image에서 여러 물체를 분류라고 위치를 추정하는 작업 
 #### Fully Convolutional Networks
 #### You Only Look Once (YOLO)
 ### Semantic Segmentation
+* Pixel이 속한 객체의 class로 분류
 ### Exercises
 ## 15. Processing Sequences Using RNNs and CNNs
-  * Recurrent Neurons and Layers
-    * Memory Cells
-    * Input and Output Sequences
-  * Training RNNs
-  * Forecasting a Time Series
-    * Baseline Metrics
-    * Implementing a Simple RNN
-    * Deep RNNs
-    * Forecasting Several Time Steps Ahead
-  * Handling Long Sequences
-    * Fighting the Unstable Gradients Problem
-    * Tackling the Short-Term Memory Problem
-  * Exercises
+### Recurrent Neurons and Layers
+#### Memory Cells
+#### Input and Output Sequences
+### Training RNNs
+### Forecasting a Time Series
+#### Baseline Metrics
+#### Implementing a Simple RNN
+#### Deep RNNs
+#### Forecasting Several Time Steps Ahead
+### Handling Long Sequences
+#### Fighting the Unstable Gradients Problem
+#### Tackling the Short-Term Memory Problem
+### Exercises
 ## 16. Natural Language Processing with RNNs and Attention
   * Generating Shakespearean Text Using a Character RNN
     * Creating the Training Dataset
