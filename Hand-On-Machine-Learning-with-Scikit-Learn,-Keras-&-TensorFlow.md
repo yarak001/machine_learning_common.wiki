@@ -551,7 +551,7 @@ mapping해야 함
 * Image 인식 문제에서 완전 연결 심층 신경망을 사용하지 않은 이유는 큰 image에 대해 많은 parameter가 만들어지기 때문. CNN은 층을 부분적으로 연결하고 가중치를 공유하여 문제 해결
 ### Convolutional Layers
 * 참고: [합성곱 신경망](https://wikidocs.net/64066)
-* 합성곱 연산: **Kernel** 또는 **Filter**라는 mxn zmrldml 행렬로 높이(height)x너비(width) 크기의 image를 처음부터 끝가지 겹치며 훑으면서 mxn크기의 겹쳐지는 부분의 각 image와 kernel이 원소의 값을 곱해서 모두 더한 값을 출력
+* 합성곱 연산: **Kernel** 또는 **Filter**라는 m x n 크기 행렬로 높이(height) x 너비(width) 크기의 image를 처음부터 끝가지 겹치며 훑으면서 m x n크기의 겹쳐지는 부분의 각 image와 kernel이 원소의 값을 곱해서 모두 더한 값을 출력
 * **특성 map(feature map)** : Kernel을 사용하여 합성곱 연산을 통하여 나온 결과
 * **stride** : kernel의 이동 범위
 * **padding** : 합성곱의 연산의 결과로 얻은 특성 map은 입력보다 크리가 작아진다는 특징이 있음. 합성곱 연산 후에도 특성 map의 크기가 입력과 동일하게 유지하도록 할 때 사용
@@ -559,7 +559,13 @@ mapping해야 함
 * 합성곱 편향은 kernel을 적용한 뒤에 더해짐. 편향은 하나만 존재하며 kernel이 적용된 결과의 모든 원소에 더해짐
 * **합성곱 층(convolutional layer)**: 합성곱 연산을 통해서 특성 map을 얻고, 활성화 함수를 지나는 연산을 하는 합성곱 신경망의 은닉층
 * 특성 map의 크기 계산 방법
-  * Oh = floor(\frac{1h-Kh+2P}{S} + 1)
+* 다수 channel을 가질 경우의 합성곱 연산(3차원 tensor의 합성곱 연산)
+  * Kernel의  channel수도 입력 channel의 수만큼 존재해야 함.
+  * channel수가 값으므로 합성곱 연산을 channel마다 수행 후, 그 결과를 모두 더하여 최종 특성 map 생성
+  * 합성곱 연산의 결과로 얻은 특성 map의 channel 차원은 RGB channel등과 같은 color의 의미를 담고 있지 않음
+* **Pooling** 
+  * 특성 map을 down sampling하여 특성 map의 크기를 줄이는 연산. 일반적으로 최대 pooling과 평균 pooling이 사용됨
+  * Kernel과 stride 개념을 가짐. 그렇지만 학습해야 할 가중치가 없으며 연산 후 channel 수가 변하지 않음
 #### Filters
 #### Stacking Multiple Feature Maps
 #### TensorFlow Implementation
