@@ -543,31 +543,46 @@ mapping해야 함
   * The TensorFlow Datasets (TFDS) Project
   * Exercises
 ## 14. Deep Computer Vision Using Convolutional Neural Networks
-  * The Architecture of the Visual Cortex
-  * Convolutional Layers
-    * Filters
-    * Stacking Multiple Feature Maps
-    * TensorFlow Implementation
-    * Memory Requirements
-  * Pooling Layers
-    * TensorFlow Implementation
-  * CNN Architectures
-    * LeNet-5
-    * AlexNet
-    * GoogLeNet
-    * VGGNet
-    * ResNet
-    * Xception
-    * SENet
-  * Implementing a ResNet-34 CNN Using Keras
-  * Using Pretrained Models from Keras
-  * Pretrained Models for Transfer Learning
-  * Classification and Localization
-  * Object Detection
-    * Fully Convolutional Networks
-    * You Only Look Once (YOLO)
-  * Semantic Segmentation
-  * Exercises
+* 합성공 신경망(CNN: Convoluational Neural Network)는 대뇌의 시각 피질 연구에서 시작되었고, 최근 컴퓨터 성능향상, 많은 양의 훈련 data, 개선된 신경망 훈련 기술로 image 처리시 인간을 능가하는 성능 달성
+* CNN은 시각 분야게 국한 되지 않고 **음성인식(voice recognition)** , **자연어 처리(NLP: natural language process)** 와 같은 다른 작업에서 많이 사용
+### The Architecture of the Visual Cortex
+* 시각 피질 않의 많은 neuron이 작은 **국부 수용장(local receptive unit)** 을 가진다.
+* 시각 피질에 대한 연구 -> **합성곱 신경망** 으로 진화
+* Image 인식 문제에서 완전 연결 심층 신경망을 사용하지 않은 이유는 큰 image에 대해 많은 parameter가 만들어지기 때문. CNN은 층을 부분적으로 연결하고 가중치를 공유하여 문제 해결
+### Convolutional Layers
+* 참고: [합성곱 신경망](https://wikidocs.net/64066)
+* 합성곱 연산: **Kernel** 또는 **Filter**라는 mxn zmrldml 행렬로 높이(height)x너비(width) 크기의 image를 처음부터 끝가지 겹치며 훑으면서 mxn크기의 겹쳐지는 부분의 각 image와 kernel이 원소의 값을 곱해서 모두 더한 값을 출력
+* **특성 map(feature map)** : Kernel을 사용하여 합성곱 연산을 통하여 나온 결과
+* **stride** : kernel의 이동 범위
+* **padding** : 합성곱의 연산의 결과로 얻은 특성 map은 입력보다 크리가 작아진다는 특징이 있음. 합성곱 연산 후에도 특성 map의 크기가 입력과 동일하게 유지하도록 할 때 사용
+* 합성곱 신경망에서 가중치는 kernel 행렬의 원소들임. 
+* 합성곱 편향은 kernel을 적용한 뒤에 더해짐. 편향은 하나만 존재하며 kernel이 적용된 결과의 모든 원소에 더해짐
+* **합성곱 층(convolutional layer)**: 합성곱 연산을 통해서 특성 map을 얻고, 활성화 함수를 지나는 연산을 하는 합성곱 신경망의 은닉층
+* 특성 map의 크기 계산 방법
+  * Oh = floor(\frac{1h-Kh+2P}{S} + 1)
+#### Filters
+#### Stacking Multiple Feature Maps
+#### TensorFlow Implementation
+#### Memory Requirements
+### Pooling Layers
+#### TensorFlow Implementation
+### CNN Architectures
+#### LeNet-5
+#### AlexNet
+#### GoogLeNet
+#### VGGNet
+#### ResNet
+#### Xception
+#### SENet
+### Implementing a ResNet-34 CNN Using Keras
+### Using Pretrained Models from Keras
+### Pretrained Models for Transfer Learning
+### Classification and Localization
+### Object Detection
+#### Fully Convolutional Networks
+#### You Only Look Once (YOLO)
+### Semantic Segmentation
+### Exercises
 ## 15. Processing Sequences Using RNNs and CNNs
   * Recurrent Neurons and Layers
     * Memory Cells
