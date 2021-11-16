@@ -604,11 +604,34 @@ mapping해야 함
 * Pixel이 속한 객체의 class로 분류
 ### Exercises
 ## 15. Processing Sequences Using RNNs and CNNs
+* 미래를 예측할 수 있는 Network
+* 일반적으로 이 신경망은 지금까지 봤던 모든 network처럼 고정 길이 입력이 아닌 임의 길이를 가진 sequence를 다룰 수 있음
+* 문장, 문서, Audio sample을 입력으로 받을 수 있고, 자동 번역, speech to speech 같은 자연어 처리(NLP: Natural Language Process)에 매우 유용
+* RNN이 sequence data를 다루 수 있는 유용한 신경망은 아님. 작은 sequence의 경우 밀집 network가, audio sample이나 text처럼 긴 sequence는 합성곱 신경망도 잘 동작
 ### Recurrent Neurons and Layers
+* RNN은 FFNN와 매우 유사하지만 뒤쪽으로 순환하는 연결이 있따는 점이 다름
+* 각 **Time step(또는 Frame)** t마다 **순환 neuron은 물론 x<sub>(t)</sub>와 이전 time step의 출력인 y<sub>(t-1)</sub>를 입력으로 받음
+* 순환 neuron으로 된 층 생성도 쉬움. 각 time step t마다 모든 neuron은 입력 vector x<sub>t</sub>와 이전 time step의 출력 vector y<sub>(t-1)</sub>를 받음
+* 각 순환 neuron은 두 벌의 가중치를 가짐. 하나는 x<sub>(t)</sub>를 위한 것이고, 다른 하나는 이전 time step의 출력 y<sub>(t-1)</sub>를 위한 것임. 각각 w<sub>(x)</sub>, w<sub>y</sub>. 순환층 전채를 생각하면 W<sub>x</sub>, W<sub>y</sub>
+* 출력값 계산 수학식 blahblahblah~~~
 #### Memory Cells
+* Time step t에서의 순환 neuron의 출력은 이전 time step의 모든 입력에 대한 함수이므로 이를 일종의 **Memory** 형태라 말할 수 있음
+* **Memory Cell(또는 간단히 Cell)** : time step에 걸쳐서 어떤 상태를 보존하는 신경망의 구성요소 
+* 기본 RNN 기본 cell의 경우 출력은 cell의 상태와 동일하지만, 더 복잡한 cell에서는 항상 그렇지 않음(cell의 hidden 상태를 다음 time step에 입력)
 #### Input and Output Sequences
+* Sequence to Sequence: 주가 예측
+* Sequence to Vector: 영화 review 감성 점수 
+* Vector to Sequence: image caption
+* Encode - Decoder: 문장 번역
+  * Sequence to Sequence를 이용한 번역보다 성능이 좋음. 문장의 마지막 단어가 번역의 첫 번째 단어에 영향을 줄 수 있기 때문임. 그래서 전체 문장이 주입될 때까지 대기 필요
 ### Training RNNs
+* **BPTT(BackPropagation Trough Time)** : Time step으로 network를 펼치고 보통의 역전파를 사용하여 훈련함
 ### Forecasting a Time Series
+* **시계열**: time step마다 하나 이상의 값을 가진 sequence.
+  * **단변량 시계열** : time step마다 값이 하나
+  * **다변량 시계열** : time step마다 값이 여러 개
+* **예측(forecasting)** : 미래의 값 예측
+* **값 대체(imputation)** : 비어있는 값을 채우는 것
 #### Baseline Metrics
 #### Implementing a Simple RNN
 #### Deep RNNs
