@@ -632,13 +632,68 @@ mapping해야 함
   * **다변량 시계열** : time step마다 값이 여러 개
 * **예측(forecasting)** : 미래의 값 예측
 * **값 대체(imputation)** : 비어있는 값을 채우는 것
+* 시계열을 (그리고 문장과 같은 다른 종류의 sequence)를 다룰 때 입력 특성은 일반적으로 [batch_size, time step 수, 차원 수] 크기의 3차원 배열로 나타냄
 #### Baseline Metrics
+* RNN을 시작하기 전에 기준 성능을 몇 개 준비하는 것이 좋음 (아래는 기준 성능의 예시)
+  * **순진한 예측(naive forecating)** : 각 시계열의 마지막 값을 그대로 예측
+  * 완전 연결 network 사용
 #### Implementing a Simple RNN
+* keras.layer.SimpleRNN
+* 순환 신경망은 어떤 길이의 time step도 처리할 수 있기 때문에 (이전 model과 달리) 입력 sequence의 길이를 지정할 필요 없음
+* 기본적으로 SimpleRNN층은 tanh 활성화 함수 사용
+* 기본 RNN에서는 출력이 새로운 상태가 됨. 이 새로운 상태가 다음 입력값 x<sub>(t)</sub>와 함께 동일한 순환 neuron으로 전달됨. 이 과정이 마지막 time step까지 반복됨. 그 다음 층의 마지막 값 출력. 모든 시계열에 대해 이 과정이 동시에 일어남
+* 기본적으로 Keras의 순환 층은 최종 출력만 반환. time step마다 출력을 반환하려면 return_sequence=True 지정
+* 선형 model은 각 neuron에 대해 입력(time step)마다 하나의 parameter를 가지고 편향 존재. 기본 RNN의 순환 neuron은 입력과 은닉 상태 차원(기본 RNN에서는 층의 순환 neuron 개수와 같음)마다 하나의  parameter와 편향 가짐. 기본 RNN에서는 총 3개의 parameter있음
 #### Deep RNNs
+* RNN cell을 여러 층으로 쌓은 것
+* 모든 순환 층에서 return_sequence=True로 설정해야 함(마지막 출력만 관심 댛상이면 마지막 층은 설정하지 않음)
+* 마지막 SimpleRNN층은 기본적으로 tanh 활성화 삼수를 사용하기 때문에 다른 활성화 함수를 사용해야 하는 경우 출력층을 Dense층으로 바꾸는 경우가 많음
 #### Forecasting Several Time Steps Ahead
+* keras.layers.TimeDistributed: 이 층은 다른 층(예를 들어, Dense층)을 감싸서 입력 sequence의 모든 time step의 출력을 적용. 각 time step을 별개의 sample처럼 다루도록 입력의 크기를 바꾸어 이를 효과적으로 수행. ([batch_size, time step 수, 입역 차원] -> [batch_size * time step 수,  입력 차원]) 그 다음 감싸고 있는 층에 값을 적용하고 출력 크기를 sequence로 되돌림([batch_size * time step 수,  입력 차원] ->[batch_size, time step 수, 입역 차원]). 실제로 Dense층은 sequence(그리고 더 고차원) 입력을 받을 수 있지만 Dense층을 time step마다 독립적으로 적용하고 model이 하나의 vector가 아니라 sequence를 출력한다는 것을 잘 드러내도록 TimeDeistributed를 사용
+* 시계열을 예측할 때 오차 막대(Error bar)를 사용하는 것이 유용
 ### Handling Long Sequences
+* 긴 sequence의 data를 다룰 때 많은 time step에 걸쳐 실행해야 하므로 RNN이 매우 깊은 network가 됨. 
+* 심층 신경망처럼 gradient 소실과 폭주 문제를 가질 수 있음
+* 훈련시 오랜시간이 걸리거나 불안정할 수 있음
+* RNN이 긴 sequence를 처리할 때 입력의 첫 부분을 조금씩 잊어버릴 수 있음
 #### Fighting the Unstable Gradients Problem
+* 활성화 함수
+  * 불안정한 gradient 문제는 좋은 가중치 초기화, 빠른 optimizer, dropout등으로 완화할 수 있지만, 수렴하지 않은 활성화 함수(e.g. ReLU)는 큰 도움이 되지 않고 RNN을 더 불안정하게 만들 수 있음.
+  * 이유는 경사하강법이 첫번째 time step에서 출력을 조금 증가시키는 방향으로 가중치를 update한다 가정하면, 동일한 가중치가 모든 time step마다 동일하게 사용되지 때문에 출력이 폭주할 수 함. 수렴하지 않은 활성화 함수는 이를 막지 못함. 작은 학습율을 사용하여 이런 위험을 감소시킬 수 있지만 간단히 tanh같은 수렴하는 활성화 ㅎ마수를 사용할 수 있음(tanh가 기본값인 이유임)
+  * 같은 방식으로 gradient 자체가 폭주할 수 있음. 훈련이 불안정하다고 느껴지면 gradient 크기를 monitoring하고 gradient clipping을 사용하는 것이 좋음
+* Batch 정규화
+  * Batch 정규화는 FFNN처럼 RNN에 효율적으로 사용할 수 없음. 사실 time step사이에 사용할 수 없고 순환층 사이만 가능
+  * Memory Cell에 batch 정규화층을 추가하여 time step마다 적용 가능. 하지만 입력이나 은닉상태의 실제 scale과 이동에 상관없이 동일한 parameter를 가진 batch 정규화가 time step마다 사용될 것임
+  * Batch 정규화는 RNN 성능 개선에 큰 도움은 안됨
+* **층 정규화(Layer normalizatio)**
+  * Batch 정규화와 매우 비슷하지만 batch 차원에 대해 정규화하는 대신 특성 차원에 대해 정규화
+  * Sample에 독립적으로 time step마다 동적으로 필요한 통계 계산
+  * 사용자 정의 RNN cell생성 후 층 생성 가능
+* Dropout
+  * keras.layers.RNN을 제외한 모든 순환 층과 Keras에서 제공하는 모든 cell은 dropout, recurrent_dropout 매개변수 지원
+  * dropout: time step마다 입력에 적용되는 dropout 비율
+  * recurrent_dropout: time step마다 은닉 상태에 대한 dropout 비율
+  * RNN에서 time step마다 dropout을 적용하기 위해 사용자 정의 cell을 만들 필요 없음
 #### Tackling the Short-Term Memory Problem
+* RNN을 거치면서 data가 변화디므로 일부 정보는 매 훈련 step마다 사라짐
+* 장기 memory를 가진 여러 종류의 cell이 연구되어 최근에는 기본 cell(SimpleRNN)이 많이 사용되지 않음
+* **장단기 memory(LSTM: Long Short Term Memory)**
+  * keras.layers.LSTM: GPU 실행에 최적화 되어 있으므로 선호되는 방법임
+  * keras.layers.RNN층에 LSTMCell을 매개 변수로 지정: 사용자 정의 cell을 만들때 많이 사용
+  * 입력 gate, 삭제 gate, 출력 gate를 가짐
+  * LSTM cell은 중요한 입력을 인식하고(입력 gate), 장기 상태에 저장하고, 필요한 기간 동안 이를 보존하고(삭제 gate), 필용할 때만다 이를 추출하기 위해 학습
+* **핍홀 연결(peephole connnection)**
+  * LSTM gate 제어기에 장기 상태도 조금 노출시켜 좀 더 많음 문맥을 감지하는 LSTM 변종
+  * 성능을 향상하는 경우가 많지만 늘 그렇지 않음.
+  * tf.keras.experimental.PeepholeLSTMCell 층
+* **Geta 순환 Unit(GRU: Gate Recurrent Unit)**
+  * LSTM cell의 간소화 version
+  * keras.layers.GRUCell을 기반으로 하는 keras.layers.GRU층 제공
+* LSTM과 GRU cell은 RNN성공의 주역이지만 매우 제한적인 단기 기억을 가짐. 100 time step이상의 sequence에서 장기 pattern 학습에 어려움 있음. 이에 대한 한 가지 방법은 1D 합성곱 층을 사용해 입력 sequence를 짧게 줄이는 것
+* 1D 합성곱 층을 사용해 시퀀스 처리하기
+  * 1D 합성곱 층이 몇개의 kernel을 sequenced 위를 sliding하여 kernel 마다 1D 특성 map 추출
+  * 각 kernel은 매우 짧은 하나의 순차 pattern을 감지하도록 학습됨
+* WAVENET
 ### Exercises
 ## 16. Natural Language Processing with RNNs and Attention
   * Generating Shakespearean Text Using a Character RNN
