@@ -696,24 +696,85 @@ mapping해야 함
 * WAVENET
 ### Exercises
 ## 16. Natural Language Processing with RNNs and Attention
-  * Generating Shakespearean Text Using a Character RNN
-    * Creating the Training Dataset
-    * How to Split a Sequential Dataset
-    * Chopping the Sequential Dataset into Multiple Windows
-    * Building and Training the Char-RNN Model
-    * Using the Char-RNN Model
-    * Generating Fake Shakespearean Text
-    * Stateful RNN
-  * Sentiment Analysis
-    * Masking
-    * Reusing Pretrained Embeddings
-  * An Encoder–Decoder Network for Neural Machine Translation
-    * Bidirectional RNNs
-    * Beam Search
-  * Attention Mechanisms
-    * Visual Attention
-    * Attention Is All You Need: The Transformer Architecture
-* Recent Innovations in Language Models
+### Generating Shakespearean Text Using a Character RNN
+#### Creating the Training Dataset
+1. keras.utils.get_file() 함수를 사용해 data download
+2. 모든 글자를 정수로 encoding: keras.preprocessing.text.Tokenizer() 함수 사용. encoding된 ID값은 1에서부터 시작(0은 masking에 사용)
+#### How to Split a Sequential Dataset
+* 암묵적으로 RNN이 과거(훈련 set)에서 학습하는 pattern이 미래에도 등장한다고 가정. 이 시계열 data(넓은 의미에서)가 **변하지 않는다(stationary)**고 가정
+* 많은 경우 시계열에서 이 가정은 타당(e.g. 화학법칙) 하나 그렇지 않은 경우도 있음(e.g. 금융시장)
+* 시계열이 진짜 중분히 안정적인지 확인하려면 시간에 따라 검증 set에 대한 model의 오차를 그려볼 수 있음. model이 검증 set 마지막보다 첫 부분에서 성능이 더 좋다면 이 시계열이 충분히 안정되지 않았다 추측할 수 있음
+* 시계열을 훈련/검증/test set로 나누는 것은 간단한 작업이 아니며, 문제에 따라 달라짐
+#### Chopping the Sequential Dataset into Multiple Windows
+* 백 만개 이상의 글자로 이뤄진 sequence를 통째로 훈련할 수 시는 없음. 이 RNN은 백만 개의 층이 있는 심층 신경망과 비슷하고 매우 긴 sample 하나로 훈련하는 것과 같음
+* Dataset의 window() method를 사용해 긴 sequence를 작은 많은 text window 변환. 전체 text에서 매울 짧은 부분 문자열
+* **TBPTT(Truncated Backpropagation Trough Time)**: RNN이 위의 부분 문자열 길이만큼만 역전파을 위해 펼쳐짐
+* dataset.window()
+  * shift=1로 지정하면 가장 큰 훈련 set 생성
+  * drop_remainder=True로 지정하여 모든 window가 동일한 size를 가지게 함
+  * 결과물은 **중첩 dataset(nested dataset)**
+* dataset.flat_map()
+  * model은 dataset이 아니라 tensor를 기대하므로 중첩 dataset을 바로 사용할 수 없음. 그러므로 중첩 dataset를 **flat dataset** 으로 만들기 위해 사용
+  * 중첩 dataset을 평평하게 만들기 전에 각 dataset에 적용할 변환 함수를 매개변수로 받을 수 있음
+* datatset.shuffle(), dataset().batch()
+  * window마다 batch(window_length) 호출
+  * 경사 하강법은 훈련 set sample이 동일 독립 분포일 때 가장 잘 작동하므로 shuffle()
+* dataset.map()
+  * 입력과 target으로 분리
+  * 범주형 입력 특성은 one-hot vector나 embedding으로 encoding 되어야 하므로 변환시 사용
+* dataset.prefetch()
+#### Building and Training the Char-RNN Model
+#### Using the Char-RNN Model
+#### Generating Fake Shakespearean Text
+* tf.random.categorical()
+#### Stateful RNN
+* **상태가 없는 RNN(stateless RNN)** : 훈련 반복마다 model의 은닉 ㅅ아태를 0으로 초기화. time step마다 상태를 update하고 마지막 time step후에는 필요 없기 때문에 버림
+* **상태가 있는 RNN(stateful RNN)** : 한 훈련 batch 처리후에 마지막 상태를 다음 훈련 batch의 초기 상태로 사용. 역전파는 짧은 sequence에서 일어나지만 model이 장기간 pattern 학습 가능.
+* 순차적이고 겹치지 않은 입력 sequence 생성(stateless RNN에서 훈련하기 위해 사용한 섞은 뒤 겹쳐진 sequence와 다름)
+* dataset 생성시 window()에 shift=1이 아닌 shift=n_steps사용. shuffle() method 제거
+* 각 batch의 첫 번째 window를 생각하면 연속적이지 않을 수 있으므로, 하나의 window를 가지는 batch 생성
+* 한 batch에서 n번째 입력 sequence의 시작은 정확히 이전 batch의 n번째 입력 sequence의 끝 지점
+* 각 순환 층을 만들때 stateful=True로 지정
+* 상태가 있는 RNN은 batch 크기를 알아야 함(batch에 있는 입력 sequence 상태를 보존해야 하기 때문)
+### Sentiment Analysis
+* IMDB
+  * MNIST가 computer vision계의 'hello world'라면, 자연어 처리계에서는 IMDB review
+  * 영화 review 50,000개(훈련 25,000, test 25,000)
+  * Notebook에서 감당할 시간 안에 처리할 수 있을 만큼 간단하지만 충분히 재미있고 도전 가치 있음
+* data 전처리
+  * 실전 projec에서는 직접 text 전처리
+  * Tokenizer class 사용. char_level=False 단어 단위 처리. 대부분 구두점, 줄바꿈. tab을 포함한 많은 글자가 제거됨
+  * 공백 기준 단어 분리 시. 국가에 따라 문제가 있을 수 있음
+  * 더 좋은 방법은 
+    * 부분 단어 수준으로 text를 token화 하거나 비지도 학습 방법
+      * Google의 SentencePiece
+    * 부분 단어를 encoding하는 방법
+      * Byte pair encoding
+    * TF.text library
+      * Byte pair encoding의 변종인 WordPiece를 포함한 많은
+#### Masking
+* 원래 data 그대로 model이 padding token을 무시하도록 학습 되어야 함. padding token을 무시핟록 model에게 알려주어 실제 의미가 있는 data에 집중할 수 있게 만드는 
+것은 당연
+* Embedding층의 mask_zero=True: 이렇게 하면 이어지는 모든 층에서 (ID가 0인) padding token을 무시
+* Mask tensor는 model에 의해 이어지는 모든 층에 time step 차원이 유지되는 한 자동을 전파됨. 층마다 mask tensor를 다르게 다룰 수 있지만 일반적으로 masking된 time step을 무시함.
+* 만약 mask가 출력에도 전파된다면(sequence를 출력하는 model) 손실에도 적용될 수 있음. 따라서 masking된 time step은 손실에 영향을 미치지 못할 것임(이 time step의 손실은 0)
+* Mask를 받는 모든 층은 making을 지원해야 함(그렇지 않으면 예외 발생). 모든 순환층은 물론 TimeDistributed층과 몇 개의 다른 층도 포함
+* Masking을 지원하는 모든 층은 supports_masking 속성값이 True. 
+* Masking을 지원하는 사용자 정의 층을 만들려면 call() method에 mask 매개변수 추가. 생성자에 self.supports_making=True 지정. 사용자 정의 층이 Embedding층으로 시작하지 않은다면 대신 keras.layers.Masking층 사용할 수 있음.
+* Masking층과 mask 자동 전파는 Sequentail model에 가장 적합. Conv1D층과 순환 층을 섞는 것과 같이 복잡한 model에서는 항상 동작하지 않음. 이런 경우 함수형 API나 subclassing API를 사용해 직접 mask를 계산하여 다음 층에 전달해야 함
+* 대량의 text corpus에서 훈련된 단어 embedding을 재사용할 수 있음. 그러므로 많은 parameter를 사용해서 단어 embedding을 학습하기보다 사전 훈련된 embedding 재사용을 검토해 보는 것이 좋음
+#### Reusing Pretrained Embeddings
+* TensorFlow Hub Project: 사전 훈련된 model component(**모듈(module)**)를 model에 추가하기 쉽게 만들어줌. 
+* Module과 사전 훈련된 가중치를 자동으로 download 받아 model에 포함 시킴
+* 기본적으로 TF hub는 download한 file을 local system의 임시 directory에 caching. TFHUB_CACHE_DIR 환경 변수를 지정하여 원하는 directory에 지정할 수 있음
+### An Encoder–Decoder Network for Neural Machine Translation
+
+#### Bidirectional RNNs
+#### Beam Search
+### Attention Mechanisms
+#### Visual Attention
+#### Attention Is All You Need: The Transformer Architecture
+### Recent Innovations in Language Models
 * Exercises
 ## 17. Representation Learning and Generative Learning Using Autoencoders and GANs
   * Efficient Data Representations
