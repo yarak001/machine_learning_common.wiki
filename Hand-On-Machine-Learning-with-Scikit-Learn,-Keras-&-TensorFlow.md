@@ -768,14 +768,49 @@ mapping해야 함
 * Module과 사전 훈련된 가중치를 자동으로 download 받아 model에 포함 시킴
 * 기본적으로 TF hub는 download한 file을 local system의 임시 directory에 caching. TFHUB_CACHE_DIR 환경 변수를 지정하여 원하는 directory에 지정할 수 있음
 ### An Encoder–Decoder Network for Neural Machine Translation
-
+* 일반적인 tensor는 크기가 고정되어 있기 때문에 동일한 길이의 문장만 담을 수 있음. 문장의 길이가 다른 경우에는 masking을 사용하여 처리. 문장길이 차이가 많이 나는 경우에는 비슷한 길이의 bucket을 group화. bucket에 담긴 문장이 모두 동일한 길이를 가지도록 padding 추가(tf.data.experimental.bucket_by_sequenct_length())
+* EOS token 이후의 출력은 무시
+* **Sampling Softmax**: 출력 어휘 사전이 방대한 경우 모든 단어의 확률을 출력하면 속도가 매우 느려짐. 이를 피하기 위해 target 단어에 대한 logit과 target이 아닌 단어에 대한 logit만을 고려함. TensorFlow에서는 훈련 시 tf.nn.sample.softmax_loss() 함수를 사용하고 추론 시에는 일반 softmax 함수를 사용(Sampling softmax는 target을 알고 있어야 하므로 추론시 사용할 수 없음)
+* TensorFlow Addon project에는 여러가지 Sequence-to-Sequence 도구를 가지고 있어 제품 수준의 encoder-decoder를 쉽게 만들 수 있음
 #### Bidirectional RNNs
+* **양방향 순환층(bidirectional recurrent layer)** : 하나는 왼쪽에서 오른쪽으로 단어를 읽고 다른 하나는 오른쪽에서 왼쪽으로 읽음. 그 다음 일반적으로 이 두출력을 연결
+* keras.layers.Bidirectional
 #### Beam Search
+* **Beam 검색(Beam search)**: model이 앞선 실수를 고칠 수 있게 하는 방법 중 하나. k개의 가능성이 있는(예를 들면 상위 3개) 문장의 list를 유지하고 decoder 단계마다 이 문장의 단어를 하나씩 생성하영 가능성 있는 k개이 문장 생성. 여기서 k는 **Beam 너비(Bean width)**
+* TensorFlow Addon BeamSearchDecoder
 ### Attention Mechanisms
+* 참고: [합성곱 신경망](https://wikidocs.net/48948)
+* 각 time step에서 (encoder에 의해 encoding하여) 적절한 단어에 decoder가 초점을 맞추도록 하는 기술
+* Attention은 신경망 기계 번역(그리고 일반적인 NLP 작업)에 큰 변환를 만들었음. 특히 (30개 단어 이상의) 긴 문장에 대해서 최고 수준의 성능을 크게 향상 시킴
+* Encoder의 마지막 은닉 상태만 decoder로 보내는 것이 아니라 encoder의 모든 출력을 decoder로 전송. 각 time step마다 decoder의 memory cell은 이런 모든 encoder 출력의 가중치 합을 계산하고 주의를 집중해야 할 단어를 결정
+* **Bahdanau attention(concatenative attention, additive attention)**
+* **Luong attention(multiplicative attention)**
+* TensorFlow Addon에 여러가지 attention 제공
+* **설명가능성(explainability)** : Attention의 추가적인 장점은 model이 어떤 출력을 만들도록 이끄는 것이 무엇인지 이해하기 쉬움. model의 예측이 올바르지 않을 때 유용. 일부 application에서 설명 가능한 model을 debugging하는 용도 뿐만 아니라 법적 요구 사항일 수 있음
 #### Visual Attention
+* NLP외에 Attention이 활용되는 분야 중 하나
+* 예를 들어 image caption이 visual attention을 활용한 application임 
 #### Attention Is All You Need: The Transformer Architecture
+* 참고: [합성곱 신경망](https://wikidocs.net/35596)
+* 순환층이나 합성곱층을 전혀 사용하지 않고 attention만 (그리고 embedding층, dense층, 정규화층, 몇 가지 다른 구성 요소를 더해) 사용해 NMT 문제에서 최고 수준 성능을 크게 향상
+* 추가적인 장점은 이 주고즐 훨씬 빠르게 훈련할 수 있고 병렬화하기 쉬움. 따라 서 이전 model에서 최고 성능을 내기 위해 피룡한 시간과 비용 일부만으로 훈련할 수 있음
 ### Recent Innovations in Language Models
-* Exercises
+* 2018년은 'NLP를 위한 imagenet 시대'라고 부를 정도로 놀라운 속도로 발전됨. 갈수록 큰 LSTM과 transformer기반의 modeldl 엄청난 dataset에서 훈련됨
+* ELMO(Embedding from Language Model)
+* GPT
+  * 비지도 사전훈련 방식. Transformer와 유사한 구조
+  * 대규모 dataset에서 (masked multi-head attention층만 사용한) transformer module 23개를 쌓아 규모가 크지만 간단한 model을 사전 훈련함
+* BERT(Bidirectional Encoder Representation from Transformer)
+  * GPT와 비슷한 구조지만 (transformer의 encoder처럼) mask가 없는 multi-head attention 층 사용
+  * 자연스럽게 양방향성을 가짐
+  * 두 가지 사전 훈련 작업
+    * **MLM(Masked Langugage Model)**
+      * 문장에 있는 각 단어는 15% 확률로 masking후 model은 masking한 단어를 예측하도록 훈련
+      * 선택된 각 단어는 80% 확률로 masking되고 10% 확률로 다른 단어로 바꿈(model을 세부 tuning하는 동안 <mask> token이 없기 때문에 사전 훈련과 세부 tuning 사이의 차이점을 줄이기 위해서임). 그리고 10% 확률로 그래도 남겨짐(정확한 답으로 model을 편향시키기 위함)
+    * **NSP(Next Sentence Prediction)**
+      * 두 문장이 연속적인지 아닌지를 예측하도록 model을 훈련
+      * 질문 대답이나 수반 관계와 같은 작업에서 세부 tuning을 할때 model 성능을 크게 향상시킴
+### Exercises
 ## 17. Representation Learning and Generative Learning Using Autoencoders and GANs
   * Efficient Data Representations
   * Performing PCA with an Undercomplete Linear Autoencoder
