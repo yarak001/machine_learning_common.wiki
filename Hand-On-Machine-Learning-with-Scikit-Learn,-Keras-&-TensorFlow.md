@@ -604,6 +604,7 @@ mapping해야 함
 * Pixel이 속한 객체의 class로 분류
 ### Exercises
 ## 15. Processing Sequences Using RNNs and CNNs
+* 참고: [순환신경망(Recurrent Neural Network)](https://wikidocs.net/48558)
 * 미래를 예측할 수 있는 Network
 * 일반적으로 이 신경망은 지금까지 봤던 모든 network처럼 고정 길이 입력이 아닌 임의 길이를 가진 sequence를 다룰 수 있음
 * 문장, 문서, Audio sample을 입력으로 받을 수 있고, 자동 번역, speech to speech 같은 자연어 처리(NLP: Natural Language Process)에 매우 유용
@@ -778,8 +779,8 @@ mapping해야 함
 #### Beam Search
 * **Beam 검색(Beam search)**: model이 앞선 실수를 고칠 수 있게 하는 방법 중 하나. k개의 가능성이 있는(예를 들면 상위 3개) 문장의 list를 유지하고 decoder 단계마다 이 문장의 단어를 하나씩 생성하영 가능성 있는 k개이 문장 생성. 여기서 k는 **Beam 너비(Bean width)**
 * TensorFlow Addon BeamSearchDecoder
-### Attention Mechanisms
-* 참고: [합성곱 신경망](https://wikidocs.net/48948)
+### Attention Mechanism
+* 참고: [Attention Mechanism](https://wikidocs.net/48948)
 * 각 time step에서 (encoder에 의해 encoding하여) 적절한 단어에 decoder가 초점을 맞추도록 하는 기술
 * Attention은 신경망 기계 번역(그리고 일반적인 NLP 작업)에 큰 변환를 만들었음. 특히 (30개 단어 이상의) 긴 문장에 대해서 최고 수준의 성능을 크게 향상 시킴
 * Encoder의 마지막 은닉 상태만 decoder로 보내는 것이 아니라 encoder의 모든 출력을 decoder로 전송. 각 time step마다 decoder의 memory cell은 이런 모든 encoder 출력의 가중치 합을 계산하고 주의를 집중해야 할 단어를 결정
@@ -791,7 +792,7 @@ mapping해야 함
 * NLP외에 Attention이 활용되는 분야 중 하나
 * 예를 들어 image caption이 visual attention을 활용한 application임 
 #### Attention Is All You Need: The Transformer Architecture
-* 참고: [합성곱 신경망](https://wikidocs.net/35596)
+* 참고: [Transformer](https://wikidocs.net/35596)
 * 순환층이나 합성곱층을 전혀 사용하지 않고 attention만 (그리고 embedding층, dense층, 정규화층, 몇 가지 다른 구성 요소를 더해) 사용해 NMT 문제에서 최고 수준 성능을 크게 향상
 * 추가적인 장점은 이 주고즐 훨씬 빠르게 훈련할 수 있고 병렬화하기 쉬움. 따라 서 이전 model에서 최고 성능을 내기 위해 피룡한 시간과 비용 일부만으로 훈련할 수 있음
 ### Recent Innovations in Language Models
