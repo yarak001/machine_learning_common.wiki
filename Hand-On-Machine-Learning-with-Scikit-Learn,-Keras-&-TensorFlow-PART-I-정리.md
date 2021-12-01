@@ -20,9 +20,19 @@
 #### Data Mismatch
 ### Exercises
 ## 2. End-to-End Machine Learning Project
+1. 큰 그리 보기
+2. Data 구하기
+3. Data로부터 통찰을 얻기 위해 탐색하고 시각화
+4. Machine Learning algorithm을 위해 data 준비
+5. Model 선택, 훈련
+6. Model 상세 조정
+7. Solution 제시
+8. System launching, monitoring, 유지보수
 ### Working with Real Data
 ### Look at the Big Picture
 #### Frame the Problem
+* Business의 목적이 정확히 무언인가?
+* 현재 Solution은 어떻게 구성되어 있나?
 #### Select a Performance Measure
 #### Check the Assumptions
 ### Get the Data
