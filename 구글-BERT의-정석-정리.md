@@ -6,8 +6,6 @@
 * 장기 의존성 문제가 있음
 * RNN의 한계점은 극복하려 "Attention is all your need" 논문에서 transformer 제안
 * RNN에서 사용하는 순환 방식을 사용하지 않고 순수하게 attention만 사용한 model, self attetion이라는 특수한 형태의 attention 사용
-![transformer](https://miro.medium.com/max/700/1*BHzGVskWGS_3jEcYYi6miQ.png)
-
 ### 1.2 트랜스포머의 인코더 이해하기
 ### 1.3 트랜스포머 디코더 이해하기
 ### 1.4 인코더와 디코더 결합
