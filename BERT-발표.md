@@ -171,3 +171,28 @@
     * MLM은 mask된 token을 예측하기 위해 해당 token의 표현만을 사용하고, SBO의 경우 mask된 token을 사용하기 위해 span 경계 token과 mask된 token의 위치 embedding 정보 사용
 ***
 # 5. BERT 파생 model II: 지식 증류 기반
+* 사전 학습된 BERT를 사용하는데 따른 문제는 계산 비용이 많이 들고 제한된 resource로 model을 실행하기기 매우 어려움.
+* 사전 학습된 BERT는 매개변수가 많고 추론에 시간이 오래 걸려 휴대폰과 같은 edge device에서 사용이 더 어려움
+* 이를 위해 사전 학습된 대형 BERT에서 소형 BERT로 지식을 이전하는 지식 증류 사용
+* 지식 증류(Knowledge distillation)
+  * 사전 학습된 대형 model의 동작을 재현하기 위해 소형 model을 학습시키는 model 압축 기술
+  * 교사-학생 학습(teacher-student learning)이라도 함.(teacher: 사전학습된 대형 model, student: 소형 model)
+  * ![교사network](https://miro.medium.com/max/628/1*WtEvkaPQ4RsvBTCKkNSkrg.png)
+  * 암흑 지식(dark knowledge): 확률이 높은 단어를 선택하는 것 외에도 network가 반환한 확률 분포에서 추출한 다른 유용한 정보
+  * ![교사network](https://miro.medium.com/max/632/1*nYAawS-77aBcr84b9XXiFA.png)
+  * Softmax Temperatue
+    * 출력 layer에서 softmax temperature를 사용하여 확률분포를 평활화 할수 있음
+    * ![Softmax Temperatue](https://miro.medium.com/max/378/1*xgEVf_ZoTFt1fN3b1lTm-A.png)
+    * T가 temperature, T=1인 경우 일반적인 softmax함수. T의 값을 늘리면 확률 분포가 더 부드러워지고 다른 class들에 대한 더 많은 정보 제공됨
+    * ![Softmax Temperature](https://miro.medium.com/max/1276/1*47_ROwmtKBdvLXKxSJ0_ww.png)
+    * 결과적으로 softmax temperature를 사용해 암흑 지식을 얻을 수 있음. 암흑 지식을 얻기 위해 softmax temperature로 교사 network를 사전학습하고, 지식증류를 통해 암흑 지식을 교사로부터 학생에게 전달
+  * 학습 network 학습
+  * ![교사-학생 network](https://miro.medium.com/max/632/1*0cus10xxymKk8JhMwxIypA.png)
+    * 학생 network는 사전 학습되지 않았으며, 교사 network만 softmax temperature로 사전학습됨
+    * Soft target: 교사 network의 출력, Soft prediction: 학생 network에서 만든 예측
+    * 증류손실(Distillation loss): Soft target과 Soft prediction상의 cross entropy 손실
+    * Hard target: label로 정답은 1, 다른 값들은 모두 0
+    * Hard prediction: Sottmax temperature=1인 학생 network에서 예측한 확률분포
+    * 학생손실(Student loss): Hard target과 Hard prediction간의  cross entropy 손실
+    * 최종 손실은 학생손실과 증류손실의 가중합계
+* DistilBERT: BERT의 지식 증류 version
