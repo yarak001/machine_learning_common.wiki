@@ -196,3 +196,193 @@
     * 학생손실(Student loss): Hard target과 Hard prediction간의  cross entropy 손실
     * 최종 손실은 학생손실과 증류손실의 가중합계
 * DistilBERT: BERT의 지식 증류 version
+  * ![DistilBERT](https://miro.medium.com/max/667/1*7wc4n5B3-k5xgsSwYfIycw.png)
+    * 교사 BERT(BERT-base)사전 학습에 사용한 것과 동일한 dataset으로 학생 BERT 학습
+    * MLM task만으로 학습
+    * 동적 masking 사용
+    * 큰 batch size 학습
+    * 증류손실, 학생손실, Cosine Embedding 손실 사용
+      * Cosine Embedding 손실: 교사와 학생 BERT가 출력하는 vector사이의 거리 측정. 이를 최소화하면 학생 embedding을 더 정확하게 하면서도 교사 embedding과 유사하게 표현 가능
+* TinyBERT
+  * ![TinyBERT teacher](https://miro.medium.com/max/566/1*OYo_fujpKCKHJ8EtPr2jGA.png)
+  * 교사의 출력 layer(예측 layer)에서 학생에게 지식을 전달하는 것 외에 embedding 및 여러 encoder에서 지식 전달하여 더 많은 정보를 습득
+  * ![TinyBERT](https://miro.medium.com/max/632/1*RR1s1Gq8ggps8xAB_cGUWA.png)
+  * TinyBERT 지식 증류
+    * Transformer layer(encoder layer)
+      * 어텐션 기반 증류(attention based distillation)
+        * Attention 행렬에 대한 지식을 교사 BERT에서 학생 BERT로 전이. Attention 행렬에는 언어 구문, 상호 참조 정보등과 같은 유용한 정보가 포함되어 언어를 이해하는데 유용
+        * 학생 Attention 행렬과 교사 BERT attention 행력간의 평균 제곱 오차를 최소화해서 학생 network학습
+        * ![Attention loss](https://miro.medium.com/max/201/1*UlkFmI1_8-kZnAHgIUttVg.png)
+        * ![Attention based distillation](https://miro.medium.com/max/651/1*YbtKJJ2WEhguR5aTybulzA.png) 
+      * 은닉상태 기반 증류(hidden state based distillation)
+        * 교사의 은닉상태와 학생의 은닉상태 사이의 평균 제곱 오차를 최소화해 증류 수행
+        *![Hidden state based distillation](https://miro.medium.com/max/561/1*bPHejNSjEfnDDSbKAqWN3g.png)
+    * Embedding layer(input layer)
+      * 교사의 embedding layer에서 학생의 embedding layer로 지식 전달
+      * 학생 Embedding과 교사 Embedding 사이의 평균 제곱 오차를 최소화해서 Embedding layer증류 수행
+    * Prediction layer(output layer)
+      * 교사 BERT가 생성한 최종 출력 layer의 logi값을 학생 BERT로 전달해 진행. DistilBERT의 증류 손실과 유사
+      * Soft target과 soft prediction 간의 cross entropy 손실을 최소화해서 예측 layer에 증류 수행
+  * TinyBERT 학습
+    * 일반 증류
+      * 사전 학습된 대형 BERT(BERT-base)를 교사로 사용하고 증류를 수행해 지식을 작은 학생 BERT(TinyBERT)로 전달
+      * 증류 후 학생 BERT는 교사의 지식으로 구성되며 이렇게 사전 학습된 학생 BERT를 일반 TinyBERT라 함
+    * 태스크 특화 증류
+      * 특정 task를 위해 일반 TinyBERT(사전 학습된 TinyBERT)를 fine tuning
+      * DitilBERT와 달리 TinyBERT에서는 사전 학습 단계에서 증류를 적용하는 것 외에 fine tuning 단계에서도 증류 적용할 수 있음
+      * 사전 학습된 BERT-base model을 사용해 특정 task에 맞게 fine tuning한 후 이를 교사로 사용. 일반 TinyBERT는 학생 BERT
+      * 증류 후 일반 TinyBERT는 교사의 task특화된 지식(fine tuning된 BERT-base)으로 구성되므로 특정 task에 대해 fine tuning된 일반 TinyBERT를 fine tuning된 TinyBERT라 부름
+
+      |  | 일반 증류(사전학습) | Task 특화 증류(Fine tuning) |
+      |---|---|---| 
+      | 교사 | 사전 학습된 BERT-base | Fine tuning된 BERT-base | 
+      | 학생 | 작은 BERT| 일반 TinyBERT(사전 학습된 TinyBERT) | 
+      | 결과 | 증류 후 학생 BERT는 교사로부터 지식을 전수 받음. 이는 곧 사전 학습된 학생 BERT. 즉 일반 TinyBERT라 함 | 증류 후 일반 TinyBERT는 교사로부터 Task 특화 지식을 전수 받음. 이는 task 특화 지식으로 fine tunning된 TinyBERT라 함 | 
+    * Fine tuning 단계에서 증류를 수행하려면 일반적으로 더 많은 task별 dataset이 요구되어 data 증식 방법을 사용해 dataset 확보함
+* BERT에서 신경망으로 지식 전달
+***
+# 6. 텍스트 요약을 위한 BERTSUM 탐색
+* Text요약
+  * 긴 text의 문서를 짧은 문장으로 요약한느 과정
+    * 추출 요약(extractive summarization)
+      * 주어진 text에서 중요한 문장만 추출해 요약하는 고정, 많은 문장이 포함된 긴 문서에서 문서의 본질적인 의미를 담고 있는 중요한 문장만 추출해 문서의 요약을 생성
+    * 생성 요약(abstractive summarization)
+      * 주어진 text를 의역(paraphrasing)해 요약을 생성. 의역이란 text의 의미를 좀 더 명확하게 나타내기 위해서 다른 단어를 사용해 주어진 text를 새롭게 표현하는 것
+      * 주어진 text의 의미만 지닌 다른 단어를 사용해 주어진 text를 새로운 문장으로 표현
+* Text요약에 맞춘 BERT fine tuning
+  * BERT를 활용한 추출 요약    
+    * ![BERT를 활용한 추출 요약](https://miro.medium.com/max/635/1*ZyRJDi-BqNZDmoo0C_yy4Q.png)
+    * 모든 문장의 시작 부분에 [CLS] token을 추가했기 때문에 [CLS] token에 대한 표현을 각 문장에 대한 표현으로 사용할 수 있음
+    * BERT model을 사용해서 입력 data 형식을 변경해 표현한 model을 BERTSUM이라 함
+    * BERT를 처음부터 학습시키는 대신, 사전 학습된 BERT model을 사용하되 입력 data 형태를 변경해서 학습시키면 모든 [CLS] token의 표현을 해당 문장의 표현으로 사용할 수 있음 
+    * 분류기가 있는 BERTSUM
+      * ![분류기가 있는 BERTSUM](https://miro.medium.com/max/1204/1*LLMRknNCV0aNdk47eGvBsg.png) 
+  * BERT를 사용한 생성 요약
+    * 생성 요약을 수행하는데는 transformer의 encoder-decoder architecture 사용
+      * 사전 학습된 BERTSUM을 encoder로 활용
+      * trasnformer model은 encoder가 서전 학습된 BERTSUM model이지만 decoder는 무작위로 초기화되어 fine tuning중에 불일치가 발생할 수 있고, encoder가 사전학습 되었기 때문에 과적합될수 있고, decoder는 과소적합 될수 있음
+      * 이를 해결하기 위해 Adam optimizer를 encoder와 decoder에 각각 사용. encoder에는 학습률을 줄이고 좀더 부드럽게 감쇠하도록 설정
+* ROUGE 평가 지표 이해하기
+  * ROUGE(Recall-Oriented Understudy for Gisting Evaluation): Text 요약 task의 평가 지표
+  * ROUGE-N, ROUGE-L, ROUGE-W, ROUGE-S, ROUGE-SU
+  * ROUGE-N
+    * ROUGE-N은 후보 요약(예측한 요약)과 참조 요약(실제 요약)간의 n-gram 재현율(recall)
+    * 재현율 = 서로 겹치는 n-gram수 / 참조 요약의 n-gram수
+      * 후보 요약: Machine learning is seen as a subset of artificial intelligence.
+      * 참조 요약: Machine learning is as subset of artificial intelligence.
+    * ROUGE-1: 후보 요약(예측 요약)과 참조 요약(실제 요약)간의 unigram 재현율
+      * 후보 요약 unigram: machine, learning, is, seen, as, a, subset, of, artificial, intelligence
+      * 참조 요약 unigram: machine, learning, is, as, subset, of, artificial, intelligence
+      * ROUGE-1 = 8/8 =1
+    * ROUGE-1: 후보 요약(예측 요약)과 참조 요약(실제 요약)간의 bigram 재현율 
+      * 후보 요약 bigram: (machine, learning), (learning, is), (is, seen), (seen, as), (as, a), (a, subset), (subset, of), (of, artificial), (artificial, intelligence)
+      * 참조 요약 bigram: (machine, learning), (learning, is), (is, a), (a, subset), (subset, of), (of, artificial), (artificial, intelligence)
+      * ROUGE-2 = 6/7 = 0.85
+  * ROUGE-L
+    * 가장 긴 공통 시퀀스(LCS, longest common subsequence)를 기반으로 함. 두 sequence 사이의 LCS란 최대 길이를 가지는 공통 하위 sequence를 말함
+    * 후보 및 참조 요약에 LCS가 있다는 것은 후보 요약과 참조 요약이 일치하는 것
+    * ROUGE-L은 F-measure를 사용해 측정
+***
+# 7. 다른 언어에 BERT 적용하기
+* M-BERT 이해하기
+  * M-BERT는 영어를 포함한 다른 언어들의 표현을 얻을 수 있음
+  * M-BERT는 MLM과 NSP를 사용하면서 영어 wikipedia뿐 아니라 104개 언어의 wikipedia로 학습됨 (언어별 비중이 다르므로 sampling 방법 이용, 자료가 많은 언어는 under sampling, 적은 sample은 over sampling)
+  * M-BERT는 특정 언어 쌍이나 언어 정렬이 되어 있는 학습 data없이도 다른 언어들로부터 context 이해 => 교차 언어를 고려한 목표 함수 없이 M-BERT 학습시킨 것이 중요!!
+  * 특징
+    * M-BERT의 일반화 기능성은 어휘 중복에 의존하지 않음
+    * M-BERT의 일반화 가능성은 유형학 및 언어 유사성에 따라 다름
+    * M-BERT는 code switching text를 처리할 수 있지만, 음차 text는 처리할 수 없음
+* XLM(Cross-language Language Model)
+  * 다국어 목표를 가지고 학습된 BERT. XLM은 M-BERT보다 다국어 표현 학습을 할 때 성능이 뛰어남
+  * 단일 언어 dataset 및 병렬 언어 dataset(교차 언어 dadtaset) 사용
+  * 학습 방법
+    * ![XLM](https://img-blog.csdnimg.cn/20190425172421598.png)
+    * 인과 언어 모델링(CLM, Casual Language Modeling)
+      * 주어진 이전 단어 set에서 현재 단어의 확률을 예측
+    * 마스크 언어 모델링(MLM, Masked Language Modeling)
+      * Token의 15%를 masking(80-10-10규칙 적용)하고 mask된 token을 예측
+    * 번역 언어 모델링(TLM, Translation Language Modeling)
+      * 서로 다른 두 언어로서 동일한 text로 구성된 병렬 교차 언어 data를 이용해 학습
+      * 서로 다른 언어를 나타내기 위해서 언어 embedding을 사용하고, 두 문장 모두 별도의 위치 embedding을 사용.
+  * XLM 사전학습
+    * CLM사용
+    * MLM사용
+    * TLM과 결합해 MLM사용
+    * CLM, MLM을 사용해 XLM을 학습시키는 경우 단일 언어 dataset을 사용.
+    * TLM의 경우 병렬 dataset을 사용
+    * MLM과 TLM을 사용하는 경우 MLM과 TML으로 목적 함수를 변경
+  * 사전 학습된 XLM을 직접 사용하거나 BERT와 마찬가지로 downstream task에서 fine tuning 할 수 있음
+* XLM-R 이해하기
+  * XLM-RoBERTa로 교차 언어 표현 학습을 위한 SOTA 기술
+  * 성능향상을 위해 XLM에서 몇가지를 보완한 확장 version
+    * MLM만으로 학습시키고 TLM은 사용하지 않음. 즉 단일 언어 dataset만 필요
+    * 2.5TB의 Common crawl dataset 사용
+* 언어별 BERT
+***
+# 8. Sentence-BERT 및 Domain-BERT
+* sentence-BERT로 문장 표현 배우기
+  * 고정 길이의 문장 표현을 얻는데 사용하는 사전 학습된 BERT 또는 파생 model
+  * vanilla BERT도 문장 표현을 얻을 수 있지만 추론 시간이 많이 걸려 이를 개선하고 한 model
+  * 문장 쌍 분류와 두 문장의 유사도 계산등에 널리 사용
+  * ![CLS](https://wikidocs.net/images/page/156176/%EA%B7%B8%EB%A6%BC1.PNG)
+    * [CLS] token의 표현을 문장 표현으로 사용할 때의 문제점은 특히 fine tuning 없이 사전 학습된 BERT를 직접 사용하는 경우 [CLS] token의 문장 표현이 정확하지 않음
+  * ![Pooling](https://wikidocs.net/images/page/156176/%EA%B7%B8%EB%A6%BC2.PNG)
+    * 모든 token의 표현을 pooling해 문장 표현을 계산
+      * 평균 pooling: 모든 단어(token)의 의미를 가짐
+      * 최대 pooling: 중요한 단어(token)의 의미를 가짐
+* sentence-BERT 이해하기
+  * 처음부터 학습시키지 않고 사전 학습된 BERT(또는 파생model)을 선택해 문장 표현을 얻도록 fine tuning함
+  * 즉, sentence-BERT는 문장 표현을 계산하기 위해 fine tuning된 BERT model
+  * 샴 네트워크
+    * 문장 쌍 분류 task: 두 문장이 유사한지 아닌지를 분류
+    * ![sentence-BERT](https://miro.medium.com/max/724/1*hl0A1_ovV_T41BO9FogBEw.png)
+    * 문장 쌍 회귀 task: 두 문장 사이의 의미 유사도 예측
+    * ![sentence-BERT](https://miro.medium.com/max/724/1*l3XwRQFwLwnPFQQMh9XUOw.png)
+  * 트리플렛 네트워크
+    * 기준문과 긍정문 사이의 유사도가 높아야 하고 기준문과 부정문 사이의 유사도가 낮아야 하는 표현 계산
+    * ![sentence-BERT](https://miro.medium.com/max/724/1*p5Y7fv76V9oY5jjs4pnpkg.png)
+* domain-BERT
+  * 특정 domain 말뭉치에 학습시킨 BERT
+***
+# 9. VideoBERT, BART
+* VideoBERT로 언어 및 비디오 표현 학습
+* VideoBERT는 언어 표현 학습과 동시에 video 표현도 학습. Image caption생성, Video caption, video의 다음 frame 예측등에 사용
+* 사전학습
+  * 사전학습에는 교육용 video 사용. video에서 언어 token과 시각 token 추출
+  * ![VideoBERT](https://1.bp.blogspot.com/-L2PmpenXxy4/XXjcMUkHqcI/AAAAAAAAEn0/VSv20P8NATMHeGFnqttII0bRF5y6pFq6QCLcBGAsYHQ/s640/image1.png)
+  * cloze task
+  * 언어-시각(linguistic-visual) 정렬
+    * 언어와 시각 token이 시간적으로 정렬되어 있는지를 예측, 즉 text(언어 token)이 video(시각적 token)과 일치하는지 여부를 예측
+    * [CLS] token의 표현을 사용해 언어와 시각 token이 서로 정렬되는지 예측
+* VideoBERT 응용
+  * ![VideoBERT](https://media.arxiv-vanity.com/render-output/5472040/x2.png)
+  * 다음 시각 token 예측
+    * 시각 token을 입력해 상위 3개의 다음 시각 token 예측
+  * Text-Video 생성
+    * Text가 주어지면 해당하는 시각 token 생성
+  * video 자막
+    * Video를 입력하면 자막 생성
+* BART 이해하기
+  * Facebook AI에서 도입한 transformer architecture기반의 noise 제거 autoencoder
+  * 손상된 text를 재구성해 학습
+  * 사전 학습된 BART를 사용하여 여러 downstream task에 fine tuning 가능. 
+  * Text 생성에 가장 적함  
+  * RoBERTa와 비슷한 성능
+  * 구조
+    * ![BART](https://i.imgur.com/IwZjAvx.png)
+    * Encoder와 decoder가 있는 transformer model
+    * 손상된 text를 encoder입력 -> encoder를 주어진 text 표현 학습 후 decoder로 전달 -> decoder는 encoder가 생성한 표현을 가져와 손상되지 않은 원본 text 재구성
+    * Encoder는 양방향, decoder는 단방향
+    * 복원손실, 원본 text와 decoder가 생성한 text사이의 cross entropy 손실을 최소화 하도록 학습
+  * Noising 기술
+    * ![Noising](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdn%2FciuR9x%2FbtrhdBRWjqt%2FBJ56GoEdD9jcjThC99UTv1%2Fimg.png)
+    * Token masking: 몇 개의 token을 무작위로 masking      
+    * Token Deletion: 일부 token을 무작위로 삭제
+    * Text Infilling: 단일 [MASK] token으로 연속된 token set를 masking
+    * Sentence Permutation: 문장의 순서를 무작위로 섞음
+    * Document Rotation: 주어진 문서에서 문서의 시작이 될 수 있는 특정 단어(token)을 무작위로 선택한 후 선택한 단어 앞의 모든 단어를 문서 끝에 추가
+***
+# 10. 한국어 언어 model: KoBERT, KoGPT2, KoBART
+* KoBERT
+* KoGPT2
+* KoBART
