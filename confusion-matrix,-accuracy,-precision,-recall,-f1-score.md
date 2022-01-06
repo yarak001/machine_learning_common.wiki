@@ -35,3 +35,4 @@
 ***
 # 참고
 * https://www.numpyninja.com/post/recall-specificity-precison-f1-scores-and-accuracy
+* https://coding-chobo.tistory.com/86
