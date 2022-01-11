@@ -27,3 +27,4 @@ history = model.fit(X_train, y_train, batch_size=1, epochs=5, validation_split=0
 
 * 참고자료
   * [Build a "long" version of pretrained models](https://github.com/allenai/longformer/blob/master/scripts/convert_model_to_long.ipynb)
+  * [Using BERT For Classifying Documents with Long Texts](https://medium.com/@armandj.olivares/using-bert-for-classifying-documents-with-long-texts-5c3e7b04573d)
