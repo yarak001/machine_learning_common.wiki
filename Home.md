@@ -25,3 +25,5 @@ y_train = np.array([[1.0], [1.0], [1.0]])
 history = model.fit(X_train, y_train, batch_size=1, epochs=5, validation_split=0.1)
 ```
 
+* 참고자료
+  * [Build a "long" version of pretrained models](https://github.com/allenai/longformer/blob/master/scripts/convert_model_to_long.ipynb)
