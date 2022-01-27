@@ -1,7 +1,10 @@
 # I. The Fundamentals of Machine Learning
 ## 1. The Machine Learning Landscape
 ### What Is Machine Learning?
+* Data에서부터 학습하도록 computer를 programming하는 과학(또는 예술)
+* "어떤 작업T에 대해 computer의 성능을 P로 측정했을 때 경험 E로 인해 성능이 향상됐다면, 이 computer program은 작업 T와 성능 P에 대한 경험 E로 학습한 것이다" (Tom Michell, 1997)
 ### Why Use Machine Learning?
+* 
 ### Examples of Applications
 ### Types of Machine Learning Systems
 #### Supervised/Unsupervised Learning
@@ -92,7 +95,11 @@
 #### Elastic Net
 #### Early Stopping
 ### Logistic Regression
+* Logistic regressio(or Logit regression)은 sample이 특정 class에 속할 확률 추정시 널리 사용. 
+* 추정 확률이 50%를 넘으면 label이 1인 양성class(positive class), 그렇지 않으면 0인 음성class(negative class)를 예측하는 이진 분류기
 #### Estimating Probabilities
+* logistic regression model은 입력 특성의 가중치 합을 계산함. 대신 선형 회귀처럼 바로 결과를 출력하지 않고 결과 값의 logistic을 출력
+* logistic은 0과 1사이의 값을 출력하는 sigmoid 함수임
 #### Training and Cost Function
 #### Decision Boundaries
 #### Softmax Regression
