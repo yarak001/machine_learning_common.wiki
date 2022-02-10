@@ -154,7 +154,7 @@
 * 어떤 hyperparameter가 주어진 조합에 최적인지 알수 있을까? 한가지 방법은 많은 hyperparameter 조합을 시도해보고 어떤 것이 검증 set에서(또는 K-fold 교차 검증) 가장 좋은 점수를 내는지 확인
   * GridSearchCV나 RandomSearchCV를 사용해 hyperparameter 공간을 탐색할 수 있음. 이렇게 하기 위해서는 Keras model을 scikit-learn 추정기처럼 보이도록 바꿔야함
     1. 일련의 hyperparameter로 Keras model을 만들고 compile할 수 있는 함수 생성
-    2. 1번의 함수를 사용해서 KerasRegressor 객체 생성
+    2. 위 과정에서 함수를 사용해서 KerasRegressor or KerasClasssifer 객체 생성
     3. scikit-learn 회귀 추정기처럼 fit() method로 model훈련, score() method로 평가, predict() method로 예측
     4. model 하나를 훈련하고 평가하려는 것이 아니라 수백 개의 model을 훈련하고 검증 set에서 최상의 model을 선택해야 함. hyperparameter가 많으므로 Grid search보다는 Random search를 사용하는 것이 좋음. 은닉층 개수, neuron 개수, 학습률을 사용해 hyperparameter 탐색
     5. 실행
