@@ -171,7 +171,15 @@
 * Business의 목적이 정확히 무언인가?
 * 현재 Solution은 어떻게 구성되어 있나?
 #### Select a Performance Measure
+* 평균 제곱근 오차(root mean square error, RMSE): 회귀 문제의 전형적인 성능 지표. 오차가 커질수록 지표 값은 더 커지므로 예측에 얼마나 많은 오류가 있는지 가늠케 함
+* 평균 절대 오차(mean absolute error, MAE)
+* RMSE, MAE는 모두 예측값 vector와 target vector사이의 거리를 재는 방법
+* 거리 측정 방법(norm)
+  * Euclidean norm: RMSE의 계산법, l2 norm
+  * Mahattan norm: MSE 계산법, l2 norm
+  * norm 지수가 클수록 큰 값의 원소에 치우치며 작은 값은 무시됨. 그래서 RMSE가 MAE보다 조금더 이상치에 민감. 이상치가 매우 드물면 RMSE가 잘 맞아 일반적으로 널리 사용됨
 #### Check the Assumptions
+* 지금까지 만든 가정을 나열하고 검사
 ### Get the Data
 #### Create the Workspace
 #### Download the Data
