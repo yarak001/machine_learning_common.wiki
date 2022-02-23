@@ -157,7 +157,7 @@
 * 검증 set와 test set가 실전에서 기대하는 data를 가장 잘 대표해야 함 => 검증 set와 test set에 대표 사진이 배타적으로 포함되어야 함
 ### Exercises
 ## 2. End-to-End Machine Learning Project
-1. 큰 그리 보기
+1. 큰 그림 보기
 2. Data 구하기
 3. Data로부터 통찰을 얻기 위해 탐색하고 시각화
 4. Machine Learning algorithm을 위해 data 준비
