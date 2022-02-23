@@ -184,6 +184,10 @@
 #### Create the Workspace
 #### Download the Data
 #### Take a Quick Look at the Data Structure
+* DataFrame.head()
+* DataFrame.info()
+* Series.value_counts()
+* DataFrame.describe()
 #### Create a Test Set
 ### Discover and Visualize the Data to Gain Insights
 #### Visualizing Geographical Data
