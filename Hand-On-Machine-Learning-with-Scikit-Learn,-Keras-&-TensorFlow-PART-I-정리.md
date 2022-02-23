@@ -4,23 +4,157 @@
 * Data에서부터 학습하도록 computer를 programming하는 과학(또는 예술)
 * "어떤 작업T에 대해 computer의 성능을 P로 측정했을 때 경험 E로 인해 성능이 향상됐다면, 이 computer program은 작업 T와 성능 P에 대한 경험 E로 학습한 것이다" (Tom Michell, 1997)
 ### Why Use Machine Learning?
-* 
+* 전통적인 접근 방법
+![전통적인방법](https://media.vlpt.us/images/nonsignal007/post/b8fbab86-2b80-44a2-92fe-d6a0c71dee2a/image.png)
+* Machine learning 접근 방법
+  * Program이 훨씬 짧아지고 유시 보수하기 쉬우며, 정확도가 전통적인 방법보다 높음
+![machine learning 접근 방법](https://media.vlpt.us/images/nonsignal007/post/3627bea5-5cad-401a-8cbf-4cd8870a135c/image.png)
+* 자동으로 변화에 적응함
+![자동으로 변화에 적응함](https://media.vlpt.us/images/nonsignal007/post/566c81e7-5fdf-4bf2-85ca-0bfa92233f16/image.png)
+* Machine learning을 통해 배울 수 있음
+  * Data mining: Machine learning 기술을 적용해서 대용량의 data를 분석해 겉으로 보이지 않은 pattern을 발견하는 것
+![machine learning을 통해 배움](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0104.png)
 ### Examples of Applications
 ### Types of Machine Learning Systems
+* 사람의 감독하에 훈련하는 것인지 그렇지 않은 것인지(지도, 비지도, 준지도, 강화학습)
+* 실시간으로 점진적인 학습을 하는지 아닌지(Online 학습과 batch 학습)
+* 단순하게 알고 있는 data point와 새 data point를 비교하는 것인지 아니면 과학자들이 하는 것처럼 훈련 dataset에서 pattern을 발견하는 model을 만드는 것인지(사례기반 학습과 model 기반 학습)
 #### Supervised/Unsupervised Learning
+* 학습하는 동안의 감독 형태나 정보량에 따라 분류
+  * 지도학습(supervised learning): Algorithm에 주입하는 훈련 data에 label이 포함됨
+    * 분류(classification)
+      ![분류](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0105.png)
+    * 회귀(regression): 예측 변수(predict variable)라 부르는 feature(주행거리, 연식, brand등)을 사용해 target(중고자 가격) 수치를 에측하는 것
+      ![회귀](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0106.png)
+    * 중요한 지도 학습 algorithm
+      * k-nearest neighbors
+      * linear regression
+      * logistic regression
+      * support vector machine(SVM)
+      * decision tree, random forest
+      * neural network
+  * 비지도 학습(unsupervised learning): 훈련 data에 label이 없음
+    ![비지도학습](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0107.png)
+    * 계층군집을 사용하면 group을 더 작은 group으로 나눌 수 있음
+      ![군집](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0108.png)
+    * 시각화는 data가 어떻게 조직되어 있는지 이해할 수 있고 예상하지 못한 pattern를 발견할 수 있음
+      ![시각화](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0109.png)
+    * 차원 축소는 너무 많은 정보를 잃지 않으면서 data를 간소화 함
+      * 특성 추출
+      * 지도학습시 data 주입전 사용하면 유용할 수 있음. 실행속도가 빨라지고 disk와 memory 사용량이 줄어들고, 경우에 따라서는 성능이 좋아지기도 함
+    * 이상치 탐지, 특이치 탐지
+      ![이상치 탐지](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0110.png)
+    * 연관 규칙 학습: 대량의 data에서 특성 간의 흥미로운 관계를 찾는 것
+    * 중요한 비지도학습 algorithm
+      * 군집(clustering)
+        * k-means
+        * DBSCAN
+        * 계층 군집 분석(hierarchial cluster analysis, HCA)
+        * 이상치 탐지(outlier detection)와 특이지 탐지(novelity detection)
+        * one-class SVM
+        * isolation forest
+      * 시각화(visualization) and 차원축소(dimensionality reduction)
+        * 주성분 분석(pricipal component analysis, PCA)
+        * kernel PCA
+        * 지역적 선형 embedding(locally-linear embedding, LLE)
+        * t-SNE(t-distributed stochastic neighbor embedding)
+      * 연관 규칙 학습(association rule learning)
+        * Apriori
+        * Eclat
+* 준지도 학습(semisupervised learning)
+  ![준지도 학습](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0111.png)
+  * 시간, 비용문제로 label이 된 data보다 label이 없은 data가 많음 이른 일부 label이 있는 data를 다룰 때 사용
+  * 지도 학습과 비지도 학습을 조합으로 이루어짐
+    * 심층 신뢰 신경망(DBN, deep belief network)는 여러 겹으로 쌓은 제한된 볼츠만 머신(RBM, restricted Bolzmann machine)라는 비지도 학습에 기초함
+* 강화학습(reinforcement learning)
+  ![강화 학습](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0112.png)
+  * 매우 다른 종류의 algorithm
+  * agent: 학습 system
+  * 환경을 관찰해서 행동을 실행하고 그 결과로 보상 또는 벌점을 받음
+  * 시간이 지나면서 가장 큰 보상을 얻기 위해 정책이라고 부르는 최상의 전략을 스스로 학습
 #### Batch and Online Learning
+* 입력 data stream으로부터 점진적으로 학습할 수 있는지 여부
+* Batch 학습
+  * 가용한 data를 모두 사용하여 훈련
+  * 시간과 자원이 많이 소요되므로 보통 offline에서 수행됨
+  * Offline 학습: 먼저 system을 훈련하고 제품을 적용하여 실행. 학습한 것을 단지 적용만 함
+* Online 학습
+  ![online 학습](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0113.png)
+  * data를 순차적으로 한 개씩 또는 mini batch라 부르는 작은 묶음 단위로 주입하여 훈련
+  * 매 학습 단계가 빠르고 비용이 적게 듦
+  * 연속적으로 data를 받고(ex 주식가격) 빠른 변화에 스스로 적응해야 하는 system에 적합
+  * 외부 memory(out of core) 학습 or 점진적 학습(increamental learning): computer 한 대의 main memory에 들어갈 수 없는 큰 dataset 학습시 online 학습 algorithm 사용
+    ![online 학습을 사용한 대량의 data 처리](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0114.png)
+  * system에 나쁜 data가 주입되면 성능이 점진적으로 감소함. system을 면밀히 monitoring하고 성능 감소가 감지되면 즉각 학습 중지 시켜야함(가능하면 이전 system으로 rollback). 이상치 탐지 algorithm으로 입력 data이 비정상 data를 감지하는 것도 방법임
 #### Instance-Based Versus Model-Based Learning
+* 어떻게 일반화되는가에 따란 분류
+* 주어진 훈련 data로 학습하고 본 적 없는 새로운 data에서 좋은 예측을 만들어야 함(일반화 되어야 함)
+* 사례 기반 학습(instance based learning)
+  ![사례 기반 학습](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0115.png)
+  * system이 훈련 sample을 기억함으로서 학습하고 유사도 측정을 사용해 새로운 data와 학습 sample data를 비교하여 일반화 함 
+* Model 기반 학습(model based learning)
+  ![model 기반 학습](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/assets/mlst_0116.png)
+  * Sample들의 model을 만들어 예측
+    * 1. data 분석
+    * 2. model 선택
+      * 측정 지표
+        * 효용 함수(utility function) or 적합도 함수(fitness function): 얼마나 좋은지 측정
+        * 비용 함수(cost function): 얼마나 나쁜지 측정
+    * 3. 훈련 data로 model 훈련
+    * 4. 새로운 data에 model을 적용해 예측(추론)
 ### Main Challenges of Machine Learning
+* 학습 algorithm을 선택해서 어떤 data에 훈련하는 것이므로 문제가 될 수 있는 것은 나쁜 model과 나쁜 data임
 #### Insufficient Quantity of Training Data
+* algorithm이 잘 동작하려면 data가 많아야 함
+* 복잡한 문제에서는 algorithm보다 data가 더 중요함. 그렇지만 작거나 중간 규모의 dataset이 여전히 매우 흔하고, 훈련 data를 추가로 모으는 것이 항상 쉽지 않으므로 아직은 algorithm을 무시하지 말아야 함
 #### Nonrepresentative Training Data
+* 일반화가 잘되려면 일반화하기 원하는 새로운 사례를 훈련 data가 잘 대표해야 함
+* Sampling 잡음(sampling noise): 우연에 의한 대표성이 없는 data. sample이 작은 경우 생길 수 있음
+* sampling 편향(sampling bias): 표본 추출 방법이 잘못되어 대표성을 띄지 못한  data. sample이 큰 경우 생길 수 있음
 #### Poor-Quality Data
+* 훈련 data 정제에 시간 투자는 가치가 있음
+* 훈련 정제가 필요한 경우
+  * 명확한 잇아치는 무시하거나 수동으로 수정
+  * 특성 몇개가 빠졌다면 이를 무시할지, 채울지, 이 특성을 넣은 model과 넣지 않은 model을 별도로 훈련시킬지 결정해야 함
 #### Irrelevant Features
+* 엉터리가 들어가며 엉터리가 나온다
+* 특성 공학(feature engineering): 성공적인 machine learning project의 핵심 요소는 좋은 특성을 찾는것
+  * 특성 선택(feature selection): 특성 중 훈련에 유용한 특성 선택
+  * 특성 추출(feature extraction): 특성을 결합하여 더 유요한 특성을 만듦. 차원 축소 algorithm이 도움이 됨
+  * 새로운 data를 수집해 특성을 만듦
 #### Overfitting the Training Data
+* 과대적합(overfitting): model이 훈련 data에 너무 잘 맞지만 일반화는 떨어지는 것
+  * 과대적합은 훈련 data에 있는 잡음의 양에 비해 model이 너무 복잡한 경우 일어남
+    * parameter수가 적은 model을 선택, 훈련 data의 특성 수를 줄임, model에 제약을 가하거나 단순화 함
+    * 훈련 data를 더 수집
+    * 훈련 data에 잡음을 줄임
+* data에 완벽히 맞추는 것과 일반화를 위해 단순한 model을 유지하는 것 사이에 올바른 균형을 찾는 것이 좋음
 #### Underfitting the Training Data
+* 과소적합(underfitting): model이 너무 단순해서 data의 내재된 구조를 학습하지 못할 때 발생
+  * model parameter가 더 많은 강력한 model 선택
+  * 학습 algorithm에 더 좋은 특성 제공(특성 공학)
+  * model의 제약을 줄임
 #### Stepping Back
+* machine learning은 기계가 data로부터 학습하여 어떤 작업을 더 잘하도록 만드는 것
+* 지도 학습, 비지도 학습, batch 학습, online 학습, 사례 기반 학습, model 기반 학습
+* 학습 algorithm이 model 기반이면 훈련 set에 model을 맞추기 위해서 model parameter를 조정하고, 새로운 data에 대해서도 좋을 예측을 만들거라 기대, 사례 기반이면 sample을 기억하는 것이 학습이고 유사도 측정을 사용하여 학습한 sample과 새로운 sample을 비교하는 식으로 일반화
+* 엉터리가 들어가며 엉터리가 나옴. 즉 훈련 data가 중요함. 과대적합, 과소적합을 피할 수 있도록 model은 너무 복잡하거나 단순하지 않아야 함
 ### Testing and Validating
+* 훈련 set와 test set
+  * 훈련 set를사용해 model을 훈련하고 test set를 사용해 model test
+  * test set에서 model을 평가함으로써 일반화 오차에 대한 추정값을 얻음
+  * 훈련 오차가 낮지만 일반화 오차가 크다면 이 model은 과대적함임
+  * 보통 8:2 비율로 분리. 하지만 dataset의 크기에 따라 달라짐
 #### Hyperparameter Tuning and Model Selection
+* 일반화 오차를 test set에서 여러 번 측정하면 model과 hyperparameter가 test set에 최적화 될 수 있음 => 새로운 data에 잘 동작하지 않을 수 있음
+* holdout 검증: 훈련 set에서 일부를 떼어내 여러 후보 model을 평가하고 가장 좋은 것 선택. holdout set를 검증(validation) set라 함
+  * 1. 훈련 set에서 다양한 hyperparameter를 가진 model 훈련
+  * 2. 검증 set에 가장 높은 성능을 내는 model 선택
+  * 3. (검증 set)를 포함한 전체 훈련 set에 대해 다시 훈련하고 최종 model 생성
+  * 4. 최종 model을 test set에 평가하여 일반화 오차 추정
+* 교차 검증(cross validation)
 #### Data Mismatch
+* 검증 set와 test set가 실전에서 기대하는 data를 가장 잘 대표해야 함 => 검증 set와 test set에 대표 사진이 배타적으로 포함되어야 함
 ### Exercises
 ## 2. End-to-End Machine Learning Project
 1. 큰 그리 보기
