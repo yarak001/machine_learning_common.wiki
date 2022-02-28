@@ -188,13 +188,56 @@
 * DataFrame.info()
 * Series.value_counts()
 * DataFrame.describe()
+  * 백분위수: 전체 관측값에서 주어진 백분율이 속하는 하위 부분의 값
+* DataFrame.hist()
+* pandas.cut()
+* sklearn.model_selection.StratifiedShuffleSplit
 #### Create a Test Set
+* Data를 더 깊게 들여다보기 전에 test set를 따로 떼어 놓아야 함. 그리고 절대 더 들여다 봐선느 안됨
+* Data snooping 편향: test set로 일반화 오차를 추정하면 매우 낙관적인 추정이 되며 system이 launching 했을 때 기대한 성능이 나오지 않는 것
+* sklearn.model_selectiong.train_test_split
+* 계층적 sampling(Stratified sampling): 계층(strata)라는 동질의 group으로 나누고, test set가 전체 data를 대표하도록 각 계층에서 올바른 수의 sample을 추출
 ### Discover and Visualize the Data to Gain Insights
 #### Visualizing Geographical Data
+* DataFrame.plot()
 #### Looking for Correlations
+* DataFrame.corr(): 표준 상관계수(standard correlation coefficient or Pearson r) 계산
+  * 1에 까까우면 강한 양의 상관 관계
+  * -1에 가까우면 강한 음의 상관 관계
+  * 0에 가까우면 선형적인 상관 관계 없음
+* pandas.plotting.scatter_matrix(): 숫자형 특성 사이에 산점도를 그려 상관 관계 조사
 #### Experimenting with Attribute Combinations
+* 여러 특성의 조합을 시도
 ### Prepare the Data for Machine Learning Algorithms
+* 함수를 만들어 자동화
+  * 어떤 dataset에 대해서도 data를 손쉽게 반복
+  * 향후 project에 사용할 수 있는 변환 library 점진적 구축
+  * 실제 system에서 algorithm에 새 data를 주입하기 전 변환에 사용
+  * 여러 data 변환을 시도, 어떤 조합이 가장 좋은지 확인시 편함
 #### Data Cleaning
+* 누락된 특성
+  * DataFrame.dropna(): 해당 구역을 제거
+  * DataFrame.drop(): 전체 특성을 삭제
+  * DataFrame.fillna(): 어떤 값으로 채움(0, 평균, 중간값 등)
+  * sklearn.impute.SimpleImputer: 누락된 값을 손쉽게 다루도록 해줌
+* scikit-learn의 설계 철학
+  * 일관성: 모든 객체가 일관되고 단순한 interface 제공
+    * 추정기(estimator)
+      * dataset기반으로 일련의 model parameter를 추정하는 객체
+      * 추정 자체는 fit() method에 의해 수행, 하나의 매개변수로 하나의 dataset만 전달(지도 학습 algorithm에서는 매개변수가 두개로, 두번째 매개변수는 label)
+      * 추정 과정에서 필요한 다른 매개변수들은 모두 hyperparameter로 간주되며, instance 변수로 저장됨
+    * 변환기(transformer)
+      * dataset를 변환하는 추정기
+      * transform()은 dataset을 매개변수로 받안 변환 수행 후 변환된 dataset 반환
+      * fit_transform(): fit() + transform()
+    * 예측기(predictor)
+      * 일부 추정기는 주어진 dataset에 대해 에측 생성
+      * predict()는 새로운 dataset을 받아 이에 상응하는 예측값 반환
+      * score()는 test set를 사용해 에측의 품질을 측정
+    * 검사기능
+    * class 남용 방지
+    * 조합성: 기존 구성 요소를 최대한 재사용. Pipeline을 쉽게 만들수 있음
+    * 합리적인 기본값: 일단 돌아가는 기본 system을 빠르게 만들수 있도록 대부분의 매개변수에 합리적인 기본값 지정해 둠
 #### Handling Text and Categorical Attributes
 #### Custom Transformers
 #### Feature Scaling
