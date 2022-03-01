@@ -234,25 +234,68 @@
       * 일부 추정기는 주어진 dataset에 대해 에측 생성
       * predict()는 새로운 dataset을 받아 이에 상응하는 예측값 반환
       * score()는 test set를 사용해 에측의 품질을 측정
-    * 검사기능
-    * class 남용 방지
+    * 검사기능: 모든 추정기의 hyperparameter는 공개(public) instance 변수로 직접 접근 가능. 모든 추정기의 학습된 model parameter도 접미사로 밑줄을 붙여서 공갠 instance 변수로 제공됨
+    * class 남용 방지: dataset를 numpy 배열이나 scipy 희소행렬로 표현
     * 조합성: 기존 구성 요소를 최대한 재사용. Pipeline을 쉽게 만들수 있음
     * 합리적인 기본값: 일단 돌아가는 기본 system을 빠르게 만들수 있도록 대부분의 매개변수에 합리적인 기본값 지정해 둠
 #### Handling Text and Categorical Attributes
+* sklearn.preprocessing.OrdinalEncoder
+* sklearn.preprocessing.OneHotEncoder
 #### Custom Transformers
+* scikit_learn은 (상속이 아닌) duck typing을 지원하므로 fit()(self를 반환), transform(), fit_transform()를 구현한 python class를 구현하면 됨
+* fit_tranform()은 TransformMixin을 상속하면 자동으로 생성
+* BeasEstimator를 상속하면(그리고 생성자에 *args나 **kargs를 사용하지 않으면) hyperparameter tuning에 필요한 get_params()와 set_params() 얻음
 #### Feature Scaling
+* machine learning algorithm은 입력 숫자 특성들의 scale이 많이 다르면 잘 작동하지 않음
+* target에 대한 scaling을 불필요
+* 모든 변환기에서 scaling은 훈련 data에 대해서만 fit()을 적용해야함. 그런 다음 훈련 set와 test set(그리고 새로운 data)에 대해서 transform()을 사용
+* min-max scaling (normalization)
+  * 값이 0~1 범위에 들도록 값을 이동하고 조정
+  * data에서 최솟값을 뺀 후 최대값과 최소값의 차이로 나눔
+  * MinMaxScaler
+* 표준화(Stradardization)
+  * 먼저 평균을 뺀 후 표준편차로 나누어 분산이 1이 되도록 함 => 평균이 0 분산이 1
+  * min-max scaling과 달리 범위의 상한화 하한이 없어 어떤 algorithm에서는 문제가 될 수 있음
+  * 이상치에 영향을 덜 받음
+  * StandardScaler
 #### Transformation Pipelines
+* scikit=learn에서 제공하는 연속된 변환을 순서대로 처리할 수 있게 함
+* sklearn.pipeline.Pipeline
+  * 연속된 단계를 나타내는 이름/추정기 쌍의 목록을 입력.
+  * 마지막 단계에서는 변환기와 추정기를 모두 사용할 수 있고. 그외는 모두 변환기야 함(fit()과 transform() 또는 fit_transform()을 가져야함)
+  * Pipelint.fit(): 변환기1의 fit_transform() (or fit() -> transform()) -> 변환기2의 fit_transform() (or fit() -> transform()) -> ... - > 변환기N의
+fit_transform() (or fit() -> transform())
+  * Pipeline 객체는 마지막 추정기와 동일한 method 제공
+* sklearn.compose.ColumnTransformer: 하나의 변환기로 각 열마다 적절한 변환 적용하여 모든 열을 처리
+  * OneHotEncoder는 희소행렬을 반환하지만 ColumnTransfomer는 밀집행렬 반환. 이 둘이 섞여 있을시 ColumnTransformer는 최종 행렬의 밀집정도를 추정하여 임계값(보통 sparce_threshold=0.3)보다 낮으면 희소행렬 반환
 ### Select and Train a Model
 #### Training and Evaluating on the Training Set
+* sklearn.linear_model.LinearRegression
+* sklearn.metric.mean_squared_error
+* sklearn.tree.DecisionTreeRegressor
 #### Better Evaluation Using Cross-Validation
+* scikit-learn의 교차 검증 기능은 scoring 매개변수에 (낮을수록 좋은) 비용함수가 아닌 (높을수록 좋은) 효용함수 기대
+* 교차 검증으로 model의 성능을 추정하는 것뿐 아니라 이 추정이 얼마나 정확한지(즉, 표준편차)를 측정할 수 있음
+* sklearn.model_selection.cross_val_score
+* sklearn.ensemble.RandomForestRegressor
+* 여러 종류의 machine learning algorithm으로 hyperparameter 조정에 너무 많은 시간을 들이지 않으면서, 다양한 model을 시도해 봐야함. 가능성 있는 2~5 model 선택이 목적
 ### Fine-Tune Your Model
 #### Grid Search
+* sklearn.model_selection.GridSearchCV: 비교적 적은수의 조합을 탐구할 때 사용
 #### Randomized Search
+* sklearn.model_selection.RandomizedSearchCV: hyperparameter 탐색 공간이 커지만 사용
 #### Ensemble Methods
+* 최상의 model을 연결해 보는 것
 #### Analyze the Best Models and Their Errors
+* System이 특정한 오차를 만들었다면 왜 그런 문제가 생겼는지 이해하고 문제를 해결하는 방법이 무엇인지 찾아야 함
 #### Evaluate Your System on the Test Set
+* Test set에서 성능 수치를 좋게 하려고 hyperparameter tuninig을 시도해선 안됨. 이는 새로운 data에 일반환 되기 어려움
 ### Launch, Monitor, and Maintain Your System
+
 ### Try It Out!
+* 대부분의 작업은 data 준비 단계, monitoring 도구 구축, 평가 pipeline setting, 주기적 model 학습 자동화로 이뤄짐
+* Machine learning algorithm도 중요하지만 전체 process에 익숙해져야 함
+* 고수준 algorithm 탐색하느라 시간을 모두 허비해서 전체 process 구축에 충분한 시간을 투자하지 못하는 것보다 서너개의 algorithm만으로도 전체 process를 올바로 구축하는 편이 더 나음
 ### Exercises
 ## 3. Classification
 ### MNIST
