@@ -7,3 +7,4 @@
   * [Advanced Options with Hyperopt for Tuning Hyperparameters in Neural Networks](https://towardsdatascience.com/advanced-options-with-hyperopt-for-tuning-hyperparameters-in-neural-networks-d108cf7655d9)
   * [Tutorial on hyperopt](https://www.kaggle.com/fanvacoolt/tutorial-on-hyperopt)
   * [BayesianOptimization](https://github.com/fmfn/BayesianOptimization)
+  * [Bayesian Optimization 개요: 딥러닝 모델의 효과적인 hyperparameter 탐색 방법론 (1)](https://sualab.github.io/introduction/practice/2019/02/19/bayesian-optimization-overview-1.html)
