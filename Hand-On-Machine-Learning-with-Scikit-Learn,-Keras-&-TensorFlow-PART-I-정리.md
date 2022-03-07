@@ -299,7 +299,18 @@ fit_transform() (or fit() -> transform())
 ### Exercises
 ## 3. Classification
 ### MNIST
+* scikit-learn에서 읽어들이 dataset의 일반적인 구소
+  * DESC key: dataset을 설명
+  * data key: sample이 하나의 행, 특성이 하나의 열로 구성된 배열
+  * target key: label 배열
 ### Training a Binary Classifier
+* binary classifier: 두 개의 class글 구분
+* SGDClassifier
+  * 확률적 경사 하강법(Stochastic Gradient Descent) 분류기
+  * 매우 큰 data를 효율적으로 처리. 한번에 하나씩 훈련 data 처리 -> online 학습에 잘 맞음
+  * sklearn.linear_model.SGDClassifier
+  * 훈련시 무작위성 사용(그래서 확률적). 결과를 재현하고 싶다면 random_seed 매개변수 지정
+   
 ### Performance Measures
 #### Measuring Accuracy Using Cross-Validation
 #### Confusion Matrix
