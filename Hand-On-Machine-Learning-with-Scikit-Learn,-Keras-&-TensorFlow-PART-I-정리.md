@@ -309,14 +309,57 @@ fit_transform() (or fit() -> transform())
   * 확률적 경사 하강법(Stochastic Gradient Descent) 분류기
   * 매우 큰 data를 효율적으로 처리. 한번에 하나씩 훈련 data 처리 -> online 학습에 잘 맞음
   * sklearn.linear_model.SGDClassifier
-  * 훈련시 무작위성 사용(그래서 확률적). 결과를 재현하고 싶다면 random_seed 매개변수 지정
-   
+  * 훈련시 무작위성 사용(그래서 확률적). 결과를 재현하고 싶다면 random_state 매개변수 지정
 ### Performance Measures
+* 분류의 성능 평가는 회귀보가 어려움
+* 사용할 수 있는 성능 지표는 많음
 #### Measuring Accuracy Using Cross-Validation
+* sklearn.model_selection.cross_val_score
+* 예제에서 정확도는 분류기 성능 측정 지표로 선호하지 않은 이유를 보여줌, 불균형한 data를 다룰 때 더욱 그러함
 #### Confusion Matrix
+* sklearn.model_selection.cross_val_predict
+  * 각 test fold에서 얻은 예측값 반한
+* 깨끗한 예측: model이 훈련동안 보지 못한 data에 대해 예측함
+* confusion matrix
+  * 행: 실제 class, 열: 예측한 class
+  * 많은 지표 제공
+  * 정밀도(precision): 양성 예측의 정확도 
+    * 정밀도 = TP / TP + FP
+  * 재현율(recall) or 민감도(sensitivity) or 진짜양성비율(true positive rate, TPR): 분류기가 정확하기 감지한 양성 sample 비율
+    * 재현율 = TP / TP + FN
 #### Precision and Recall
+* sklearn.metrics.precision_score
+* sklearn.metrics.recall_score
+* F1 score
+  * 정밀도와 재현율을 하나의 숫자로 나타냄
+  * 두 분류기를 비교할 때 편함
+  * 정밀도와 재현율의 조화평균(harmonic mean)
+  * F1 score = 2 * 정밀도 * 재현율 / (정밀도 + 재현율) = TP / (TP + ((FN + FP) / 2))
+  * sklearn.metric.f1_score
+  * 정밀도와 재현율이 비슷한 분류기에선는 F1 점수가 높음. 그렇지만 항상 바람직한 것은 아님. 때에 따라서 정밀도가 중요(어린이 content filtering)할 수도 있고, 재현율(감시camera)이 중요할 수도 있음
 #### Precision/Recall Trade-off
+* 정밀도를 올리면 재현율이 낮아지고 그 반대도 마찬가지 임
+* 결정 임계값: 양성 class를 결정하는 기준. 임계값이 보통 임계값이 높으면 재현율이 낮아지고 정밀도는 높아짐
+* scikit-learn에서는 임계값을 직접 지정할 수 없음. 분류기에 predict() 대신 decision_function()을 호출하여 각 sample의 점수를 얻을 수 있음
+* 적절한 임계값은 어떻게?
+  * cross_val_predict()를 사용해 훈련set의 모든 sample의 점수를 구함(예측 결과가 아닌 점수를 반환하도록 method="decision_function" 설정)
+  * 이 점수로 precision_recall_curve()를 사용하여 가능한 모든 임계값에 대한 정밀도와 재현율 계산
+  * sklearn.metrics.precision_recall_curve
+  * 재현율에 대한 정밀도 곡것을 그리는 것도 정밀도/재현율 tradeoff를 선택하는 다른 방법임
+* 재현율이 너무 낮다면 높은 정밀도의 분류기는 전혀 유용하지 않음 -> 누군가 "99% 정밀도를 달성하자"라고 하면 반드시 "재현율 얼마에서?"라고 물어야 함
 #### The ROC Curve
+* 수신기 조작 특성(receiver operating characteristic, ROC) 곡선
+  * 정밀도/재현율 곡선과 매우 비슷(그렇지만 다름)
+  * 거짓 양성 비율(false positive rate, FPR)에 대한 진짜 양성 비율(true positive rate, TPR) 곡선
+    * FPR: 양성으로 잘못 분류된 음성 sample 비율 = 1-진짜 음성 비율(true negative rate, TNR)
+    * TNR을 특이도(specificity)라 함
+  * ROC 곡선은 민감도(재현율)에 대한 1-특이도 graph
+* sklearn.metrics.roc_curve
+* 곡선 아래 면적(area under curve, AUC)
+  * 분류기들 비교시 사용할 수 있음
+  * 완벽한 분류기는 ROC의 AUC가 1이고, 완전한 random 분류기는 0.5
+  * sklearn.metrics.roc_auc_score
+* 양성 class가 드물거나 거짓 음성보다 거짓 양성보다 거짓 양성이 더 중요할때 PR곡선 사용 그렇지 않으면 ROC곡선 사용
 ### Multiclass Classification
 ### Error Analysis
 ### Multilabel Classification
