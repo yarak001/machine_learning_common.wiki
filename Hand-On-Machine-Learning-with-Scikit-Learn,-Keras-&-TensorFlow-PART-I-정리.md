@@ -362,13 +362,13 @@ fit_transform() (or fit() -> transform())
 * 양성 class가 드물거나 거짓 음성보다 거짓 양성보다 거짓 양성이 더 중요할때 PR곡선 사용 그렇지 않으면 ROC곡선 사용
 ### Multiclass Classification
 * 다중 분류기(multiclass classifier) or 다항 분류기(multinomial classifier): 둘 이상의 class 구분
-* 일부 algorithm은 여러 개의 class를 직접처리하지만 다른 algorithm은 이진분류만 가능한 것이 있음
+* 일부 algorithm은 여러 개의 class를 직접처리하지만 다른 algorithm은 이진 분류만 가능한 것이 있음
 * 이진 분류기를 여러 개 사용해서 다중 class를 분류하는 기법도 많음
   * OvR(One versus the Rest) or OvA(One versus All) 전략
     * 0~9 숫자 image 분류시 0분류기, 1분류기~9분류기까지 만들고 분류시 각 분류기의 결정점수가 높은 class 선택
   * OvO(One versus One) 전략
-   * 0~9 숫사 image 분류시 0-1분류기, 0-2분류기,..., 8-9분류기등과 같이 각 숫자의 조합으로 이진분류기를 생성
-   * 장점: 각 분류기의 훈련에 전체 훈련 set중 구별할 class에 해당하는 sample만 필요
+    * 0~9 숫자 image 분류시 0-1분류기, 0-2분류기,..., 8-9분류기등과 같이 각 숫자의 조합으로 이진분류기를 생성
+    * 장점: 각 분류기의 훈련에 전체 훈련 set중 구별할 class에 해당하는 sample만 필요
   * SVM 같이 훈련set의 크기에 민감한 algorithm의 경우 OvO를 선호,  대부분 이진 algorithm에서는 OvR선호
   * 다중 class 분류 작업에 이진 분류 algorithm 선택시 scikit-learn algorithm에 따란 자동으로 OvR 또는 OvO를 실행
   * scikit-learn에서 OvA나 OvR 사용하도록 강제하려면 OneVsOneClassifier나 OneVsRestClassifier사용(이진 분류기 instance를 만들어 객체 생성시 전달, 심지어 이진 분류기일 필요도 없음)
