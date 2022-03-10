@@ -376,8 +376,15 @@ fit_transform() (or fit() -> transform())
     * sklearn.multiclass.OneVsOneClassifier
 * SDGClassifier나 RandomForestClassifier는 직접 sample을 다중 class로 분류할 수 있어 OvR나 OvO를 적용할 필요없음
 ### Error Analysis
+* cross_val_predict() -> confusion_matrix() -> matplotlib graph
+* 위의 graph에서 주 대각선의 밝기가 어두운 경우 -> sample이 적거나 해당 category가 잘 분류되지 않았다는 뜻
+* confusion matrix를 분석하면 분류기 성능 향상에 대한 통찰을 얻을 수 있음
 ### Multilabel Classification
-### Multioutput Classification
+* 여러 개의 이진 꼬리표를 출력하는 분류 system
+* sklearn.neighbors.KNeiborsClassifier
+* 평가지표는 다양함. 한자기는 각 label의 F1 score를 구한 후 이를 간단하게 평균 점수 계산 f1_score()에 average='macro', 각 label의 가중치가 다른 경우, 개수가 많은 label에 가중치를 둠. 이때는 average='weighted'로 설정
+### Multioutput Classification (Mutioutput-multiclass classification)
+* 다중 label분류에서 한 label이 다중 class가 될 수 있도록 일반화 한 것 (즉, 값을 두개 이상 가질 수 있음)
 ### Exercises
 ## 4. Training Models
 ### Linear Regression
