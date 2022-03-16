@@ -387,7 +387,10 @@ fit_transform() (or fit() -> transform())
 * 다중 label분류에서 한 label이 다중 class가 될 수 있도록 일반화 한 것 (즉, 값을 두개 이상 가질 수 있음)
 ### Exercises
 ## 4. Training Models
+* 이전 장까지 내부가 어떻게 동작하는지 몰라도 많은 것을 처리할 수 있었음 -> machine leanring algorithm을 blackbox처럼 취급
+* 내부 동작을 이해하면 적절한 model과 훈련 algorithm 선정 좋은 hyperparameter를 빠르게 찾을 수 있고, debugging이나 error를 효율적으로 분석할 수 있음
 ### Linear Regression
+* 
 #### The Normal Equation
 #### Computational Complexity
 ### Gradient Descent
