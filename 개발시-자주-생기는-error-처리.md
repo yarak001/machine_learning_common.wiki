@@ -6,7 +6,7 @@
      > model의 batch_size등을 수정하여 구동시켜 본다.
   * categorical_crossentropy loss 사용시
     * binary classification에서 tensorflow=2.1.0에서는 error 발생하지만 그 상위 version에서는 동작함
-  *[ImportError: /usr/lib64/libstdc++.so.6: version `GLIBCXX_3.4.21' not found error](https://develop-man.tistory.com/3)
+  * [ImportError: /usr/lib64/libstdc++.so.6: version `GLIBCXX_3.4.21' not found error](https://develop-man.tistory.com/3)
 
 ```
 from tensorflow import keras
