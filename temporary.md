@@ -2,5 +2,5 @@
   * authorship identification
   * authorship attribution
 * [Deep Learning based Authorship Identification](https://www.researchgate.net/profile/Ranjani-Narayanan/publication/343848444_Deep_Learning_based_Authorship_Identification/links/5f447d0b458515b7294e1734/Deep-Learning-based-Authorship-Identification.pdf?origin=publication_detail)
- [Deep Learning based Authorship Identification](https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1174/reports/2760185.pdf)
+* [Deep Learning based Authorship Identification](https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1174/reports/2760185.pdf)
 * [A Machine Learning Approach to Author Identification of Horror Novels from Text Snippets](https://towardsdatascience.com/a-machine-learning-approach-to-author-identification-of-horror-novels-from-text-snippets-3f1ef5dba634)
