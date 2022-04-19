@@ -426,12 +426,46 @@ fit_transform() (or fit() -> transform())
 (m: 훈련 sample수, n: 특성 수)
 
 ### Polynomial Regression
+* 비선형 data를 학습하는데 선형 model을 사용할 수 있음
+* 다항회귀(polynomial regressio): 각 특성의 거듭제곱을 새로운 특성으로 추가하고, 이 확장된 특성을 포함한 dataset에 선형 model을 훈련시키는 것
+* sklearn.preprocessing.PolynomialFeatures
 ### Learning Curves
+* 얼마나 복잡한 model을 사용할 지 어떻게 결정할 수 있을까? 어덯게 model이 data에 과대적합 or 과소적합되었는지 알 수 있을까?
+  * 교차 검증 사용: 훈련 data에서 성능이 좋고, 검증data에서 나쁘면 과대적합, 둘다 좋지 않으면 과소적합
+  * 학습곡선: 훈련set와 검증set의 model성능을 훈련set크기(or 훈련반복)의 함수로 나타냄
+* 편향/분산 trade off
+  * model의 일반화 오차는 세가지 다른 종류의 오차의 합으로 표현할 수 있음
+    * 편향(bias): 잘못된 가정으로 인한 오차. 편향이 큰 model은 훈련 data에 과소적합될기 쉬움
+    * 분산(variance): 훈련data에 있는 작은 변동에 model이 과도하게 민감함. 자유도가 높은 model이 높은 분산을 가지기 쉬워 훈련data에 과대적합 되지 쉬움
+    * 줄일 수 없는 오차(irreducible error): data 자체에 있는 잡음으로 발생.
+  * Model의 복잡도가 커지면 통상적으로 분산이 커지고 편향이 작아짐. 반대로 model의 복잡도가 줄어들면 편향이 커지고, 분산이 작아짐->trade off
 ### Regularized Linear Models
+* 과대적합을 감소시키는 방법. model을 제한한다. 자유도를 줄이면 data에 과대적합되지 더 어려워짐
+* 다항 회귀 model에서 규제의 간단한 방법은 다항식의 차수를 감소시키는 것
+* 선형회귀 model에서는 보통 model의 가중치를 제한함으로써 규제를 가함
 #### Ridge Regression
+* Ridge 회귀(or Tikhonv 규제): 규제가 추가된 선형회귀 version
+* data에 맞추는 것뿐만 아니라 model의 가중치가 가능한 작게 유지되도록 함
+* 규제한은 훈련하는 동안에만 비용함수에 추가됨.
+* model의 훈련이 끝나면 model의 성능을 규제가 없는 성능 지표로 측정
+* Ridge 회귀는 입력 특성의 scale에 민감하기 때문에 수행전 scaling 필요
+* sklearn.linear_model.Ridge
+* SGDRegressor(penalty='l2')
 #### Lasso Regression
+* Ridge회귀처럼 비용함수에 규제항을 더하지만 l2 norm의 제곱을 2로 나눈것 대신 가중치 vector의 l1 norm사용
+* 덜 중요한 특성의 가중치를 제거하려는 특징이 있음(즉, 가중치가 0이 됨) => 자동으로 특성 선택을 하고 희소(sparse) model을 만듦
+* sklearn.linear_model.Lasso
+* SGDRegressor(penalty='l1')
 #### Elastic Net
+* Ridge회귀와 Rasso회귀를 절충한 model
+* sklearn.liner_model.ElasticNet
+* 언제 무엇을 사용
+  * 기본적으로는 평범한 선형 회귀보다는 규제가 약간 있는 것이 좋음
+  * Ridge가 기본
+  * 쓰이는 특성이 몇개 뿐이라고 의심되면 Rasso나 Elastic Net이 좋음
+  * 특성 수가 훈련 sample수보다 많거나 특성 몇 개가 강하게 연관된 경우 Elastic Net선호
 #### Early Stopping
+* 반복적인 학습 algorithm을 규제하는 색다른 방법 -> 효과적이고 간단해 '훌륭한 공짜 점심' 이라 불리었음
 ### Logistic Regression
 * Logistic regressio(or Logit regression)은 sample이 특정 class에 속할 확률 추정시 널리 사용. 
 * 추정 확률이 50%를 넘으면 label이 1인 양성class(positive class), 그렇지 않으면 0인 음성class(negative class)를 예측하는 이진 분류기
@@ -442,7 +476,7 @@ fit_transform() (or fit() -> transform())
 #### Training and Cost Function
 * 훈련의 목적은 양성 sample에 대해서는 높은 확률을 추정하고, 음성 sample에 대해서는 낮은 확률을 추정하는 parameter vector θ를 찾는 것
 #### Decision Boundaries
-
+* sklearn.linear_model.LogisticRegression
 #### Softmax Regression
 * logistic 회귀 model은 여러 개의 이진 분류기를 훈련시켜 연결하지 않고 multi class를 지원하돌고 일반화 될 수  있음.이를 softmax regression, multinomial logistic regression라고 함
 * sample x -> 각 class k에 대한 점수 s<sub>k</sub>(x)를 계산 -> 계산된 점수에 softmax 함수 적용 -> 각 class의 확률 추정
