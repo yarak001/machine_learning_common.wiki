@@ -390,13 +390,41 @@ fit_transform() (or fit() -> transform())
 * 이전 장까지 내부가 어떻게 동작하는지 몰라도 많은 것을 처리할 수 있었음 -> machine leanring algorithm을 blackbox처럼 취급
 * 내부 동작을 이해하면 적절한 model과 훈련 algorithm 선정 좋은 hyperparameter를 빠르게 찾을 수 있고, debugging이나 error를 효율적으로 분석할 수 있음
 ### Linear Regression
-* 
+*
 #### The Normal Equation
+* 비용 함수를 최소화 하는 θ를 찾기 위한 해석적인 방법 -> 결과를 바로 얻을 수 있는 수학공식이 있으며 이를 정규방정식이라 함
 #### Computational Complexity
 ### Gradient Descent
+* 여러 종류의 문제에서 최적의 해법을 찾을 수 있는 일반적인 최적화 algorithm
+* 기본적인 idea는 비용함수를 최소화하기 위해 반복해서 parameter를 조정
+* 학습률(learning rate): 중요 parameter는 경사 하강법step의 크기
+  * 학습률이 너무 작으면 algorithm이 수렴하기 위해 반복을 많이 진행하므로 시간이 오래 걸림
+  * 학습률이 너무 크면 골짜기를 가로질러 반대편으로 건너뛰게 되어 이전보다 더 높은 곳으로 올라가 발산할 수 도 있음
+* 경사하강법을 사용할때는 반드시 모든 특성이 같은 scale을 갖도록 조정(scikit-learn의 StandardScaler등을 사용)
 #### Batch Gradient Descent
+* 각 model parameter θ에 대한 비용함수의 gradient를 계산시 전체 훈련set에 대해 계산
+  * 매우 큰 훈련 data에서는 아주 느림
 #### Stochastic Gradient Descent
+* 매 step에서 한 개의 sample을 무작위로 선택하고 그 하나의 sample에 대한 gradient를 계산
+  * 속도가 빠르고, 큰 훈련 data에 대해서도 memory 사용량이 적음
+  * batch 경사 하강법 보다 불안정
+  * 비용 함수가 매우 불규칙할 때 algorithm이 지역 최소값을 건너뛰도록 도와주므로 확률적 경사 하강법이 batch 경사 하강법보다 전역 최소값을 찾을 가능성이 높음
+  * 무작위성은 지역 최솟값에서 탈출시키지만 algorithm을 전역 최소값에 다다르지 못하게 할 수 도 있음. 학습 scheduler를 사용
+* sklearn.linear_model.SGDRegressor
 #### Mini-batch Gradient Descent
+* Mini-batch라 부르는 임의의 작은 sample set에 대해서 gradient 계산
+* 확률적 경사 하강법에 비해 mini-batch 경사 하강법은 행렬 연산에 최적화된 H/W 특히 GPU를 사용해서 성능 향상을 얻을 수 있음
+
+|   Algorithm  |   m이 클때  |   외부 memory 학습 지원  |  n이 클때  |   hyperparameter 수  |   scale 조정 필요  |   scikit-learn  |
+|:---------------|:-------------|:-----------------------|:------------|:--------------------|:-----------------|:---------------|
+|정규방정식      | 빠름        | No                      | 느림        | 0                    | No                | N/A             |
+|SVD             | 빠름        | No                      | 느림        | 0                    | No                | LinearRegression|
+|Batch 경사하강법 |느림        | Yes                      | 빠름        | 2                    | Yes                | SGDRegessor     |
+|확률적 경사하강법 |빠름        | Yes                      | 빠름        | >=2                    | Yes                | SGDRegessor     |
+|Mini-batch경사하강법 |빠름        | Yes                      | 빠름        | >=2                    | Yes                | SGDRegessor     |
+
+(m: 훈련 sample수, n: 특성 수)
+
 ### Polynomial Regression
 ### Learning Curves
 ### Regularized Linear Models
