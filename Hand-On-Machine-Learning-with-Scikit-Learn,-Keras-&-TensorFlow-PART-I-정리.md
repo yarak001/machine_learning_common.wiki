@@ -427,7 +427,7 @@ fit_transform() (or fit() -> transform())
 
 ### Polynomial Regression
 * 비선형 data를 학습하는데 선형 model을 사용할 수 있음
-* 다항회귀(polynomial regressio): 각 특성의 거듭제곱을 새로운 특성으로 추가하고, 이 확장된 특성을 포함한 dataset에 선형 model을 훈련시키는 것
+* 다항회귀(polynomial regression): 각 특성의 거듭제곱을 새로운 특성으로 추가하고, 이 확장된 특성을 포함한 dataset에 선형 model을 훈련시키는 것
 * sklearn.preprocessing.PolynomialFeatures
 ### Learning Curves
 * 얼마나 복잡한 model을 사용할 지 어떻게 결정할 수 있을까? 어덯게 model이 data에 과대적합 or 과소적합되었는지 알 수 있을까?
@@ -493,14 +493,43 @@ fit_transform() (or fit() -> transform())
 * SVM은 특성의 scale에 민감. sklearn의 StandardScaler를 사용하면 결정 경계가 후러신 좋아짐
 #### Soft Margin Classification
 * Hard Margin Classification: 모든 sample이 도로 바깥쪽으로 올바르게 분류됨. data가 선형적으로 구분될 수 있어야 제대로 동작하며, 이상치에 민감한 두가지 문제가 있음
-* Sort Margin Classification: Hard margin classification 문제를 피하기 위해 유연한 model이 필요하며, 도록 폭을 가능한 넓게 유지하는 것과 margin violation사이의 적정한 균형을 잡는 방법. margin viloation는 나쁘므로 일반적으로 낮은 것이 좋음
+* Soft Margin Classification: Hard margin classification 문제를 피하기 위해 유연한 model이 필요하며, 도록 폭을 가능한 넓게 유지하는 것과 margin violation사이의 적정한 균형을 잡는 방법. margin viloation는 나쁘므로 일반적으로 낮은 것이 좋음
 * sklearn의 SVM model사용시 hyperparameter C를 사용하여 도록 폭을 조절. SVM model이 과적합이라면 C를 줄여 감소시킬 수 있음
+* SVM 분류기는 logistic 회귀 분류기와 다르게 class에 대한 확률을 제공하지 않음
+* sklearn.svm.LinearSVC
 ### Nonlinear SVM Classification
+* 비선형 dataset을 다루는 한가지 방법은 (4장에서처럼) 다항 특성과 같은 특성을 추가하는 것
+* sklearn.preprocessing.PolynomialFeatures
 #### Polynomial Kernel
+* 다항식 특성을 추가하는 것은 간단하고, 모든 machine learning algorithm에서 잘 작동
+* 낮은 차수의 다항식은 매우 복잡한 dataset를 잘 표현하지 못하고, 높은 차수의 다항식은 굉장히 많은 특성을 추가하므로 model이 느려짐
+* SVM을 사용할 때 kernel trick이라는 수학적 기교를 적용할 수 있음
+* kernel trick: 실제로는 특성을 추가하지 않으면서 다항식 특성을 많이 추가한 것과 같은 결과를 얻을 수 있음. 어떤 특성도 추가하지 않기 때문에 엄청난 수의 특성 조합이 생기지 않음
+* sklearn.svm.SVC(kernel='poly', degree=n, coef0=n, C=n)
 #### Similarity Features
+* 유사도 함수(similarity function): 각 sample이 특정 landmark와 얼마나 닮았는지 측정
+* Gaussian RBF(Radial Basis Function): landmark와 가까우면 1, 멀면 0 내에서 값 변화
 #### Gaussian RBF Kernel
 #### Computational Complexity
+* LinearSVC는 선형 SVM를 위한 최적화된 algorithm을 구현한 liblinear library기반
+* SVC는 kernel tric algorithm을 구현한 libsvm library 기반
+* SVM 분류를 위한 sklearn python class 비교
+
+| Python class | 시간 복잡도 | 외부 memory 학습 지원 | scale 조정 필요성 | kernel trick |
+|:-------------|:------------|:---------------------|:-----------------|:-------------|
+|LinearSVC     |O(m x n)     | 아니오               |  예              | 아니오        |
+|SGDClassifier |O(m x n)     |예                    |  예              | 아니오        |
+|SVC           |O(m^2 x n)~O(m^3 x n) | 아니오               |  예              | 예        |
+
 ### SVM Regression
+* 일정한 margin 오류 안에서 두 class 간의 도로 폭이 가능한 한 최대가 되도록 하는 대신, 제한된 margin 오류 안에서 도로 안에 가능한 많은 sample이 포함되도록 학습
+* sklearn.svm.LinearSVR
+* 비선형 회귀작업을 처리하려면 kernel SVM model 사용
+* sklearn.svm.SVR
+* SVR과 LinearSVR은 각각 SVC, LinearSVC의 회귀 version
+* LinearSVR과 LinearSVC는 필요한 시간이 훈련 set 크기에 비례해 선형적으로 증가, 하지만 SVR, SVC는 훈련 set가 커지면 훨씬 느려짐
+* SVM을 이상치 탐지에도 사용할 수 있음
+
 ### Under the Hood
 #### Decision Function and Predictions
 #### Training Objective
@@ -510,15 +539,55 @@ fit_transform() (or fit() -> transform())
 #### Online SVMs
 ### Exercises
 ## 6. Decision Trees
+* 분류와 회귀 작업, 다중 출력 작업이 가능한 다재다능한 machine learning algorithm
+* 매우 복잡한 dataset학습 간응
+* RandomForest의 기본 구성 요소
 ### Training and Visualizing a Decision Tree
+* sklearn.tree.DecisionTreeClassifier
+* sklearn.tree.export_graphviz
 ### Making Predictions
+* Decision tree의 여러 장점중 하나는 data 전처리가 거의 필요하지 않음. 특성 scaling을 맞추거나 평균을 원점에 맞추거나 하는 작업이 불필요
+* root node: depth가 0인 node
+* leaf node: 자식 node를 가지지 않은 node
+* node
+  * sample: 적용된 훈련 sample 
+  * value: 각 class에 얼마나 많은 sample이 있는지 알려줌
+  * gini: 불순도(impurity) 측정. 한 node에 모든 sample이 같은 class에 속해 있으면 gini=0
+* sklearn은 이진tree만 만드는 CART algorithm사용. leaf node외 모든 node는 두개의 자식 node를 가짐. ID3 같은 algorithm을 사용하면 둘 이상의 자식 node를 가진 decision tree 생성 가능
+* model 해석
+  * white box model: decision tree와 같이 직관적이며 결정 방식을 이해하기 쉬움
+  * black box model: Random forest나 신경망처럼 성능이 뛰어나고 예측을 만드는 연산과정을 쉽게 확인할 수 있으나, 왜 그런 예측을 만드지는 쉽게 설명이 어려움
 ### Estimating Class Probabilities
+* decision tree는 한 sample이 특정 class k에 속할 확률 추정 가능
 ### The CART Training Algorithm
+* scikit-learn이 Decision tree를 학습하기 위해서 CART(classification and regression tree) algorithm사용
+* 훈련 set를 하나의 특성 k의 임계값 t<sub>k</sub>를 사용해서 두개의  subset으로 나누는 과정 반복. 이 과정은 최대 깊이가 되면 중지하거나 불순도를 줄이는 분할 수를 찾을 수 없을때까지 반복 (다른 몇 개의 매개변수도 중지 조건에 관여)
+* k와 t<sub>k</sub>는 크기에 다른 가중치가 적용된 가장 순순한  subset를 나눌 수 있는 (k, t<sub>k</sub>) 짝을 찾음
+* CATR algorithm은 탐욕적(greedy) algorithm. root node에서 최적을 분할을 찾으며 이어지는 각 단계에서 이 과정을 반복. 현재 단계의 분할이 몇 단계를 거쳐 가장 낮은 불순도로 이어질 수 있을지 없을지를 고려하지 않음. 납득할 만한 훌륭한 solution을 만들어 내지만 최적이 solution을 보장하지 않음
 ### Computational Complexity
 ### Gini Impurity or Entropy?
+* 불순도를 측정하는 방식
+* entropy는 분자의 무질서함을 측정하는 것으로 열역학의 개념. 분자가 안정되고 질서 정연하면 entropy는 0 가까움. machine learning에서도 불순도 측정 방법으로 자주 사용되며 어떤 set가 한 class의 sample만 담고 있다면 entropy가 0임
+* gini 불순도와 entropy불순도는 크게 차이는 없어 둘다 비슷한 tree를 만들어 냄. gini 불순도가 조금 더 계산이 빠르므로 기본값으로 좋음
+* 다른 tree가 만들어지는 경우 gini불순도가 가장 빈도 높은 class를 한쪽 가지로 고립시키는 경향이 있지만 entropy는 좀더 균형 잡힌 tree를 만듦
 ### Regularization Hyperparameters
+* decision tree는 훈련 data에 대한 제약사항이 거의 없음 -> 과적합의 가능성 있음
+* nonparameter model: 훈련되기 전에 parameter수가 결정되지 않음. -> model 구조가 data에 맞춰져서 고정되지 않고 자유로움. decision tree
+* parameter model: 미리 정의된 model parameter수를 가지므로 자유도가 제한되고 과적합의 위험 줄어듬. 선형 model
+* DecisionTreeClassifier 결정 tree 형태를 제한하는 parameter(max로 시작하는 매개변수를 감소시키거나 min으로 시작하는 매개변수를 증가시키면 model 규제가 커짐)
+  * max_depth
+  * min_samples_split: 분할되기 위해 node가 가져야 하는 최소 sample수
+  * min_samples_leaf: leaf node가 가지고 있어야 할 최소 sample수
+  * min_weight_fraction_leaf: min_samples_leaf와 같지만 가중치가 분여된 전체 sample수에서의 비율
+  * max_leaf_nodes: leaf node 최대 수
+  * max_features: 각 node에서 분할에 사용할 특성의 최대 수
+* pruning: 제한없이 결정 tree를 훈련시키고 불필요한 node를 제거하는 방법
 ### Regression
+* sklearn.tree.DecisionTreeRegressor
 ### Instability
+* 계단 모양의 결정 경계 생성 (모든 분할은 축에 수직) -> 훈련set의 회전에 민감 -> 훈련 data를 더 좋은 방향으로 회전시키는 PCA 기법을 사용해 해결할 수 있음
+* 훈련 data의 작은 변화에도 매우 민감함
+* RandomForest는 많은 tree에서 만든 예측을 평균하여 이러한 불안정성을 극복
 ### Exercises
 ## 7. Ensemble Learning and Random Forests
 ### Voting Classifiers
