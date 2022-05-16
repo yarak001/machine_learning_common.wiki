@@ -604,7 +604,7 @@ fit_transform() (or fit() -> transform())
 * 다양한 분류기를 만드는 다른 방법은 같은 algorithm을 사용하고 훈련set의 subset를 무작위로 구성하여 분류기를 각기 다르게 학습하는 것
 * Bagging(Bootstrap aggregation): 훈련set에 중복을 허용하여 sampling (통계학에서 중복을 허용한 resampling을 bootstrapping이라 함)
 * Pasting: 중복을 허용하기 않고 sampling
-* Bagging과 Pastring에서는 같은 훈련 sample을 여러 개의 예측기에 걸쳐 사용할 수 있음. 하지만 bagging만이 같은 훈련 sample을 여러번 sampilng할 수 있음
+* Bagging과 Pasting에서는 같은 훈련 sample을 여러 개의 예측기에 걸쳐 사용할 수 있음. 하지만 bagging만이 같은 훈련 sample을 여러번 sampilng할 수 있음
 * 에측기는 모두 동시에 CPU core나 server에서 병렬로 학습 시킬수 있음. 만찬가지로 예측도 병렬로 가능 -> 이런 확장성으로 bagging과 pasting의 인기가 높음
 #### Bagging and Pasting in Scikit-Learn
 * sklearn.ensemble.BaggingClassifier, BaggingRegressor
@@ -613,15 +613,43 @@ fit_transform() (or fit() -> transform())
 * bootstrapping은 각 예측기가 학습하는 subset에 다양성을 증가시키므로 bagging이 pasting보다 편향이 조금 더 높지만 다양성을 추가한다는 것은 예측기들의 상관관계를 줄이므로 ensemble의 분산은 감소함
 * 전반적으로 bagging이 더 좋은 model을 만드므로 선호함. 자원의 여유가 있다면 교차검증으로 bagging과 pasting을 모두 평가해서 더 나은 쪽은 선택하는 것이 좋음
 #### Out-of-Bag Evaluation
-* 
+* Bagging을 사용하면 어떤 sample은 한 예측기를 위해 여러번 sampling되고 어떤 것은 전현 선택되지 않음
+* 선택되지 않은 훈련 sample의 나머지를 oob(Out Of Bag) sample이라고 함
+* 예측기가 훈련하는 동안 oob sample을 사용하지 않으므로 별도의 검증set를 사용하지 않고 oob sample을 사용해 평가할 수 있음 -> BaggingClassifier의 oop_scroe=True 설정. 평가값은 oob_score_변수에 저장됨. 결정함수 값은 oob_score_function_변수에서 확인
 ### Random Patches and Random Subspaces
+* BagggginClassifier는 max_features, bootstrap_features를 통해 특성 sampling지원 -> 각 예측기는 무작위로 선택한 입력 특성의 일부분을 훈련
+* 이 기법은 특히 image와 같은 고차원 dataset를 다룰 때 유용
+* Random Patches Method: 특성과 sample을 모두 sampling하는 방법
+* Random subspace method:훈련 sample을 모두 사용하고 특성을 sampling하는 것((bootstrap=False and max_samples=1.0) and (bootstrap_features=True and/or max_feature < 1.0))
 ### Random Forests
-#### Extra-Trees
+* 일반적으로 Bagging 방법(or Pasting)을 적용한 decision tree의 ensemble
+* sklearn.ensemble.RandomForestClassifier, RandomForestRegressor = BaggingClassifier + DescisionTreeClassifier
+* RandomForest는 tree의 node를 분할할 때 전체 특성 중에서 최선의 특성을 찾는 대신 무작위로 선택한 특성 후보 중에서 최적의 특성을 찾는 식으로 무작위서 주입 -> tree를 다양하게 만들고 편향을 손해보는 대신 분산을 낮추어 전체적으로 더 훌륭한 model 생성
+#### Extra-Tree
+* Extremely randomized tree ensemble or Extra-tree: tree를 더욱 무작위하게 만드릭 위해서 (보통의 decision tree처럼) 최적의 임계값을 찾는 대신 후보 특성을 사용해 무작위로 분할한 다음 그중에서 최상의 분할을 선택
+* sklearn.ensemble.ExtraTreesClassifier, ExtraTreeRegressor
 #### Feature Importance
+* Random Forest는 특성의 상대적 중요드를 측정하기 쉽다는 장점이 있음
+* feature_importance_
 ### Boosting
+* Boosting(원래 hypotheis boosting): 약한 학습기를 여러 개 연결하여 강한 학습기를 만드는 ensemble 방법
+* 앞의 model을 보완해 나가면서 일련의 예측기를 학습시키는 것
+* AdaBoost와 Gradiend Boosting이 가장 인기 있음
 #### AdaBoost
+* 이전 model이 과소적합했던 훈련 sample의 가중치를 더 높임 -> 새로운 예측기는 학습하기 어려운 sample에 점점 더 맞춰지게 됨
+* 경사하강법과 비슷한 면이 있음. 경사하강법은 비용 함수를 최소화하기 위해 한 예측기의 model parameter를 조정해가는 반면 AdaBoosting는 점차 좋아지도록 Ensemble에 예측기를 추가함
+* 연속된 학습 기법에서 각 예측기는 이전 예측기가 훈련되고 평가된 후에 학습될 수 있기 때문에 병렬화를 할 수 없다는 단점이 있음-> 결국 bagging이나 pasting만큼 확장성인 높지 않음
+* sklearn.ensemble.AdaBoostClassifier, AdaBoostRegressor
 #### Gradient Boosting
+* AdaBoost처럼 ensemble에 이전까지의 오차를 보정하도록 에측기를 순차적을 추가
+* AdaBoost처럼 반복되는 Sample의 가중치를 수정하는 대신 이전 예측기가 만든 잔여 오차(residual error)를 새로운 예측기를 학습
+* sklearn.ensemble.GradientBoostingRegressor
+* 최적화된 gradient boost 구현으로 XGBoost python library가 유명
 ### Stacking
+* Stacking(Stacked generalization): Ensemble에 속한 모든 예측기의 예측을 취합하는 (hard voting 같은)간단한 함수를 사용하는 대신 취합하는 model을 훈련시킬 수 없을까? 라는 idea에서 출발
+* Blender(or Meta learner)
+* hold-out방식의 dataset를 사용해 훈련
+* scikit-learn은 지원하지 않음
 ### Exercises
 ## 8. Dimensionality Reduction
 ### The Curse of Dimensionality
