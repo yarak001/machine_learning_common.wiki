@@ -673,16 +673,41 @@ fit_transform() (or fit() -> transform())
 #### Preserving the Variance
 * 투영전 올바른 초평면을 선택해야 함. 다른 방향으로 투영하는 것보다 분산이 최대로 보존되는 축을 선택하는 것이 정보가 가장 적게 손실되므로 합리적 -> 원본 dataset과 투영된 것 사이의 평균 제곱 거리를 최소화하는 축
 #### Principal Components
+* PCA는 훈련set에서 분산이 최대인 축을 찾음 -> 첫번째 축에 직교하고 남은 분산을 최대한 보존하는 두번째 축을 찾음 -> 고차춴 dataset에서는 dataset에 있는 차원수만큼 n번째 축을 찾음
+* i번째 축을 이 data의 i번째 주성분(PC, Principal Component)라 부름
+* 특이값 분해(Singular Value Decomposition, SVD)라는 표준 행령 분해 기술로 훈련set의 주성분을 찾음
+* np.linalg.svd()
+* PCA는 dataset의 평균을 0라 가정, PCA를 직접 구현하거나 다른 library를 사용한다면 먼저 data를 원점에 맞춰야 함(scikit-learn의 PCA python class는 이작업을 대신 처리)
 #### Projecting Down to d Dimensions
-* PCA는 훈련set에서 분산이 최대인 축을 찾음
+* 처음 d개의 주성분으로 정의한 초평면에 투영하여 dataset의 차원을 d차원으로 축소
 #### Using Scikit-Learn
+* sklearn.decomposition.PCA
+  * SVD 분해방법 사용
 #### Explained Variance Ratio
+* explained_variance_ratio_: 주성분의 설명도니 분산의 비율(explained variance ration) 저장. 각 주성분의 축을 따라 있 dataset의 분산비율을 나타냄
 #### Choosing the Right Number of Dimensions
+* 축소할 차원 수를 임의로 정하기보다는 충분한 분산(예를들어 95%)이 될대까지 더해야할 차원수를 선택하는 것이 간단함
+* data 시각화를 위해 차원을 축소하는 경우에는 2개나 3개로 줄이는 것이 일반적
 #### PCA for Compression
+* 차원을 축소하고 난 후에는 훈련set의 크기가 줄어듦 -> algorithm의 속도를 크게 높일 수 있음
+* 압축된 dataset에 PCA 투영 변환을 반대로 적용하면 차원을 되돌릴 수 있음. 투영에서 일정량의 정보를 잃었기 때문에 이렇게 해도 원본 dataset을 얻을 수 은 없음. 하지만 원본 data와 매우 비슷
+* 재구성 오차(reconstruction error): 원본 data와 재구성된 data(압축 후 복원한 것)사이의 평균 제곱 거리
+* PCA.inverse_transform()
 #### Randomized PCA
+* PCA에 svd_solver=randomized -> scikit-laern은 Random PCA라 부르는 확률적 algorithm을 사용해 처음 d개의 주성분에 대한 근사값을 빠르게 찾음(기본값은 auto)
 #### Incremental PCA
+* PCA구현의 문제는 SVD algorithm 실행을 위해 전체 훈련set를 memory에 적재해야함 -> 점진적(Incremental PCA, IPCA)로 해결
+* 훈련set를 minibatch로 나눈 뒤 IPCA algorithm에 한번에 하나씩 주입. -> 훈련set의 크기가 클때 유용하고 online PCA를 적용할 수도 있음
+* sklearn.decomposition.InceremetalPCA
+* 전체 훈련 set를 사용하는 fit()이 아니라 minibatch마다 partial_fit() 호출
+* np.memmap(): HDD의 이진 file에 저장된 매우 큰 배열을 memory에 들어 있는 것처럼 다룸. 필요시마다 data를 memory에 적재 -> fit()과 같이 사용할 수 있음
 ### Kernel PCA
+* 차원 축소를 위한 복잡한 비선형 투형을 수행
+* 투영된 후에 sample의 군집을 유지하거나 꼬인 manifold를 펴치는데 유용
+* sklearn.decomposition.KernalPCA
 #### Selecting a Kernel and Tuning Hyperparameters
+* kPCA는 비지도 학습이기 때문에 좋은 kernel과 hyperparameter를 선택하기 위한 명확한 성능 측정 기준은 없음
+* 차원 축소는 종종 지도 학습의 전처리 단계로 사용되므로 grid 탐색을 사용하여 주어진 문제에서 성능이 가장 좋은 kernel과 hyperparameter를 선택할 수 있음
 ### LLE
 ### Other Dimensionality Reduction Techniques
 ### Exercises
