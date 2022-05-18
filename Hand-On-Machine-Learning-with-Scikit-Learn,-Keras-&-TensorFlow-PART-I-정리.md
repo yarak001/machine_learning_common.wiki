@@ -721,13 +721,126 @@ fit_transform() (or fit() -> transform())
 * 선형 판별 분석(linear discriminant analysis, LDA): 사실 분류 algorithm임. 하지만 훈련 과정에서 class 사이를 가장 잘 구분하는 축을 학습 -> 이 축을 초평면을 정의하는데 사용. 투영을 통해 가능한 한 class를 멀리 떨어지게 유지시키므로 SVM 분류기 가은 다른 분류 algorithm을 적용하기 전에 차원 축소시 유용
 ### Exercises
 ## 9. Unsupervised Learning Techniques
+* "지능이 케이크라면 비지도 학습은 케이크의 빵이고, 지도학습은 케이크 위의 크림이고, 강화학습은 케이위의 체리"(얀르쿤) => 비지도학습은 큰 잠재력이 있음
+* 사람이 label 작업을 할 필요없이 algorith이 label이 없는 data를 바로 사용 -> 비지도 학습
+* 8장의 차원축소도 널리 사용되는 비지도학습중 하나
+* 군빈(Clustering): 비슷한 sample을 cluster에 모음. 군집은 data분석, 고객분류, 추천system, 검색engine, image분할, 준지도학습, 차원축소드에서 사용
+* 이상치 탐지(outlier detection): '정상'data가 어떻게 보이는가를 학습. 그 다음 '비정상' sample을 감지하는데 사용
+* 밀도 추정(density estimation): Dataset 생성 확률 과정(random process)의 확률 밀도 함수(Probabiliy Density Function, PDF)추정. 밀도 추정은 이상치 탐지에 널리 사용. 밀도가 매우 낮은 영역에 놓인 sample이 이상치일 가능성이 높음. data분석과 시각화에도 유용
 ### Clustering
+* 군집(Clustering): 비슷한 Sample을 구별해 하나의 cluster 또는 비슷한 sample group에 할당하는 작업
+* 각 sample은 하나의 group에 할당됨
+* 군집은 활용
+  * 고객 분류
+  * Data 분석
+  * 차원 축소 기법
+    * 한 dataset에 군집 algorithm을 적용하면 각 cluster에 대한 sample의 친화성 측정 가능.(친화성: sample이 cluster에 얼마나 잘 맞는가?)
+    * 각 sample의 특성 vector x는 cluster 친화성의 vector로 변환 가능. k개의 cluster가 있다면 이 vector는 k차원이 됨. 이 vector는 원본 특성 vector보다 저차원이지만 분석을 위한 충분한 정보를 가질 수 있음
+  * 이상치 탐지
+    * 모든 cluster에서 친화성이 낮은 sample은 이상치일 가능성이 높음
+  * 준지도 학습
+    * label된 sample이 적다면 군집을 수행하고 동일한 cluster에 있는 모든 sample에 label 전파
+    * 이어지는 지도학습 algorithm에 필요한 data를 증식하여 성능을 크게 향상함
+  * 검색 engine
+    * DB의 모든 image에 군집 algorithm 적용 -> 사용자 image 입력 -> 훈련된 군집 model을 사용해 image cluster 찾은 후 cluster의 모든 image 반환
+    * 유사 image 검색
+  * image 분할
+    * 색을 기반으로 pixel을 cluster로 구성 -> 각 pixel의 색을 해당 cluter의 평균 색으로 변경
+    * image에 있는 색상의 종류를 크게 줄여 물체의 윤곽을 감지하기 쉬워져 물체 탐지 및 추적 system에 활용됨
+* Cluster에 대한 보편적인 정의는 없음. 상황에 따라 다르며 algorithm이 다른 경우 다른 종류의 cluster를 감지
+  * 어떤 algorithm은 centroid라 부르는 특정 point를 중심으로 cluster생성
+  * 어떤 algorithm은 sample이 밀집되어 연속된 영역을 cluster로 생성
+  * 어떤 algorithm은 계층적으로 cluster 생성
 #### K-Means
+* 반복 몇번으로 dataset를 빠르고 효율적으로 cluster 생성하는 간단한 algorithm
+* sklearn.cluster.KMeans
+* 이 algorithm은 각 cluster의 중심을 찾고 가장 가까운 cluster에 sample을 할당 KMeans.fit()
+* 찾는 cluster개수 k를 지정해야 함 -> k를 정하는 것은 쉬운 일이 아님
+* Cluster에서 각 sample의 label은 algorithm이 sample에 할당한 cluster index -> KMeans.slabels_ 변수로 확인
+* cluster의 centroid는 KMeans.cluster_centers_로 확인
+* 새로운 sample을 가장 가까운 centroid의 cluster에 할당할 수 있음 -> KMeans.predict()
+* K-Means는 sample을 cluster에 할당할 때 centroid까지의 거리만을 고려하기 때문에 cluster의 크기가 많이 다르면 잘 동작하지 않음 
+* hard clustering: sample을 하나의 cluster에 할당, soft clustering: cluster마다 sample에 대한 점수 부여(점수는 centroid와의 거리 또는 유사도 점수, 친화성 점수)
+* K-Means algorithm
+  * centroid를 random하게 생성
+  * sample에 label을 할당하고 centroid update를 centroid 변환가 없을때까지 반복
+  * 이 algorithm에서 반복횟수는 제한된 횟수 안에서 수렴함(무한반복하지 않음)
+  * k-Means는 가장 빠른 clustering algorithm중 하나
+  * algorithm은 수렴하는 것이 보장되지만 적절한 solution으루 수렴하지 못할 수 있음(즉, 지역 최적점으로 수렴되는 경우) -> centroid초기화에 달림
+* centroid 초기화
+  * (다른 군집 algorithm으로)Centroid 위치를 근사하게 알 수 있다면 KMean()의 init 매개변수에 centroid list를 지정하고, n_init=1로 설정할 수 있음
+  * 또다른 방법은 Random 초기화 algorithm을 매번 다르게 하여 가자 좋은 solution을 사용 -> random 초기화 횟수는 KMeans()의 n_init로 조정(기본값 10. 이는 KMeans.fit() 내부에서 algorithm이 10번 실행되면 가장 좋은 solution 반환)
+  * 그렇다면 최선의 solution이라는 것은 어떻게 알 수 있을까?
+    * 성능 지표인 inertia사용
+    * inertia: 각 sample과  가장 가까운 centroid와의 평균 제곱 거리
+    * KMeans class는 algorithm은 n_init번 수행하여 inertia가 가장 낮은 model 반환
+    * KMeans.inertia_로 확인
+    * KMeans.score(): inertia의 음수값 반환(예측기의 score()는 "큰 값이 좋은것이다"라는 scikit-learn규칙을 따르기 때문)
+    * k-Means++ algorithm: 다른 centroid와 거리가 먼 centroid를 선택하는 똑똑한 초기화 기법 소개
+    * KMeans 초기화 기본법은 k-Means++ algorithm기법. 원래 방식대로 하려면 init="random"으로(거의 사용하지 않음)
+* k-Means 속도 개선과 minibatch k-Means
+  * 속도개선
+    * 불필요한 거리 계산을 많이 피함으로써 algorithm 속도 개선-> sample과 centroid사이의 거리를 위한 상한선, 하산선 유지 => KMeans class의 기본으로 사용(원래 algorithm을 사용하려면 KMeans()의 algorithm="full" 그렇지만 거의 쓸일 없음)
+  * minibatch k-Means
+    * 전체 dataset을 사용하지 않고 각 반복마다 minibatch를 사용해 centroid를 조금씩 이동. 3~4배의 속도개선. memory에 들어가지 않은 대량의 dataset에 적합
+    * sklearn.cluster.MiniBatchKMeans
+    * minibatch k-Measn는 일반 k-Means algorithm보다 훨씬 빠르지만 일반적으로 inertia는 (cluter개수 증가시)조금 더 나쁨
+* 최적의 cluster 개수 찾기
+  * cluster개수 k는 쉽게 알 수 없음
+  * 제일 작은 inertia를 가진 model을 선택하면 되지 않을까? inertial는 k가 증가함에 따라 점점 작아지므로 k 선택을 위한 좋은 성능 지표는 아님
+  * elbow: inertia graph를 cluster개수 k로 그렸을 때 graph가 꺾이는 지점 -> k의 선택의 하나의 기준이 될 수 있음. 그렇지만 좀 엉성항
+  * silhouette score
+    * elbow 보다 좀더 (계산비용이 많이 들지만)정확한 방법
+    * silhouette score = 모든 sample의 silhouette coefficient의 평균
+    * silhouette coefficient(계수) 
+      * (b-a)/max(a,b) 
+        * a: 동일 cluster에 있는 다른 sample까지의 평균거리(즉, cluster내부의 평균거리)
+        * b: 가장 가까운 cluster까지 평균 거리(즉, 가장 가까운 cluster의 sample까지 평균 거리)
+        * -1 ~ +1자
+          * +1: 자신의 cluster안에 잘 속해있고 다른 cluster와는 멀리 떨어짐
+          * 0: cluster의 경계에 위치
+          * -1: 잘못된 cluster에 위치함
+    * sklearn.metric.silhouette_score
+    * silhouette diagram: 모든 sample의 silhouette 계수를 할당된 cluster와 계수값으로 정렬하여 표시
+      * graph의 높이: cluster가 포함하고 있는 sample수
+      * graph의 너비: cluster에 포함된 sample의 정렬된 silhouette 계수(넓은수록 좋음)        
+      * 수직 파선: 각 cluster 개수에 해당하는 silhouette score
+        * 한 cluster의 sample 대부분이 이 점수보다 낮은 계수를 가지면(즉, 많은 sample이 파선의 왼쪽에서 멈추면) cluster sample이 다른 cluster와 너무 가깝다 -> 좋지 않은 cluster
 #### Limits of K-Means
+* 장점
+  * 속도가 빠르고 확장 용이
+* 단점
+  * 최적 solution을 위해 algorithm이 여러 번 실행
+  * cluster 개수를 지정해야 함
+  * cluster의 크기나 밀집도가 서로 다른거나 원형이 아닌 경우 잘 동작하지 않음
+* k-Means를 실행하기 전에 입력 특성의 scaling을 맞추는 것이 중요. 그렇지 않으면 cluster가 길쭉해지고 k-Means의 결과가 좋지 않음. 특성의 scale을 맞추어도 모든 cluster가 잘 구분되고 원형의 형태를 가진다고 보장할 수 없지만 일반적으로 더 좋아짐
 #### Using Clustering for Image Segmentation
+* image 분할(image segmentation): image를 segment 여러 개로 분할하는 작업
+* semantic 분할(semantic segmentation): 동일한 종류의 물체에 속한 모든 pixel을 같은 segment에 할당
 #### Using Clustering for Preprocessing
+* cluster는 차원 축소에 효과적. 특히 지도학습 algorithm을 적용하기 전에 전처리 단계로 사용가능
 #### Using Clustering for Semi-Supervised Learning
-#### DBSCAN
+* label이 없는 data가 많고 label이 있는 data가 적은 경우 사용
+* label 전파: cluter 대표 sample에 사람이 label을 부여하고 이를 동일 cluster내 sample에 전파
+#### DBSCAN(Density-based spatial clustering of applications with noise)
+* 밀집된 연속적 직역을 cluster로 변환
+* 작동방식
+  * algorithm이 각 sample에서 작은 거리인 ε내에 sample이 몇개 있는지 count => sample으 ε-negihbor
+  * (자기 자신을 포함해) ε-neighbor내에 적어도 min_samples개 sample이 있다면 이를 핵심(core) sample로 간주함. 즉 핵심 sample은 밀집된 지역에 있는 sample
+  * 핵심 sample의 이웃에 있는 모든 sample은 동일한 cluster에 속함. 이웃에 다른 핵심 sample이 포함될 수 있음. 따라서 핵심 sample의 이웃의 이웃은 계속 해서 하나의 cluster 형성
+  * 핵심 sample이 아니고 이웃도 아닌 sample은 이상치로 판단
+* 모든 cluster가 충분히 밀집되어 있고 밀집되지 않은 지역과 잘 구분될 때 좋은 성능 발휘
+* sklearn.cluster.DBSCAN
+  * DBSCAN.labels_: sample의 label확인. -1인 sample은 이상치
+  * DBSCAN.core_sample_indices: 핵심 sample의 index
+  * DBSCAN.components_: 핵심 sample 자체
+  * predict() 제공하지 않고 fit_predict()제공 => 새로운 sample에 대해 cluster를 예측할 수 없음. 다른 분류 algorithm(e.g. sklearn.neighbor.KNeighborsCalssi이 이런 작업을 더 잘 수행할 수 있기 때문임
+* 장정
+  * DBSCAN은 매우 간단하지만 강력한 algorithm. cluster의 모양과 개수에 상관없이 가감지할 수 있는 능력
+  * 이상치에 안정적이고 hyperparameter가 두개 뿐(eps와 min_sample) -> 사전에 cluster수를 지정할 필요가 없음
+* 단점
+  * cluster간의 밀집도가 크게 다르면 모든 cluster를 올바르게 잡아내는 것은 불가능
+  * 계산복잡도가 sample개수에 따라 선형적으로 증가
 #### Other Clustering Algorithms
 ### Gaussian Mixtures
 #### Anomaly Detection Using Gaussian Mixtures
