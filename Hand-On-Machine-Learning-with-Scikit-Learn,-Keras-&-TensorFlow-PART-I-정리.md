@@ -317,6 +317,7 @@ fit_transform() (or fit() -> transform())
 * sklearn.model_selection.cross_val_score
 * 예제에서 정확도는 분류기 성능 측정 지표로 선호하지 않은 이유를 보여줌, 불균형한 data를 다룰 때 더욱 그러함
 #### Confusion Matrix
+![confusion matrix](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdn%2Fc5YsnI%2FbtqKABCuN24%2FsG7TLX7uDlVVNs4kMh2ux0%2Fimg.jpg)
 * sklearn.model_selection.cross_val_predict
   * 각 test fold에서 얻은 예측값 반한
 * 깨끗한 예측: model이 훈련동안 보지 못한 data에 대해 예측함
@@ -331,6 +332,7 @@ fit_transform() (or fit() -> transform())
 * sklearn.metrics.precision_score
 * sklearn.metrics.recall_score
 * F1 score
+![F1 Score](https://blog.kakaocdn.net/dn/bMMUR6/btqKEApqLWi/QCy8hxyYaHlhNYej827YG0/img.gif)
   * 정밀도와 재현율을 하나의 숫자로 나타냄
   * 두 분류기를 비교할 때 편함
   * 정밀도와 재현율의 조화평균(harmonic mean)
@@ -348,6 +350,7 @@ fit_transform() (or fit() -> transform())
   * 재현율에 대한 정밀도 곡것을 그리는 것도 정밀도/재현율 tradeoff를 선택하는 다른 방법임
 * 재현율이 너무 낮다면 높은 정밀도의 분류기는 전혀 유용하지 않음 -> 누군가 "99% 정밀도를 달성하자"라고 하면 반드시 "재현율 얼마에서?"라고 물어야 함
 #### The ROC Curve
+[!ROC 곡선](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdn%2FTjwGZ%2FbtqKEzjNsB7%2Ftwr6jaGvCummfpJvicNfHk%2Fimg.png)
 * 수신기 조작 특성(receiver operating characteristic, ROC) 곡선
   * 정밀도/재현율 곡선과 매우 비슷(그렇지만 다름)
   * 거짓 양성 비율(false positive rate, FPR)에 대한 진짜 양성 비율(true positive rate, TPR) 곡선
