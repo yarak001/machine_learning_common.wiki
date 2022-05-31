@@ -350,7 +350,7 @@ fit_transform() (or fit() -> transform())
   * 재현율에 대한 정밀도 곡것을 그리는 것도 정밀도/재현율 tradeoff를 선택하는 다른 방법임
 * 재현율이 너무 낮다면 높은 정밀도의 분류기는 전혀 유용하지 않음 -> 누군가 "99% 정밀도를 달성하자"라고 하면 반드시 "재현율 얼마에서?"라고 물어야 함
 #### The ROC Curve
-[!ROC 곡선](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdn%2FTjwGZ%2FbtqKEzjNsB7%2Ftwr6jaGvCummfpJvicNfHk%2Fimg.png)
+![ROC 곡선](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdn%2FTjwGZ%2FbtqKEzjNsB7%2Ftwr6jaGvCummfpJvicNfHk%2Fimg.png)
 * 수신기 조작 특성(receiver operating characteristic, ROC) 곡선
   * 정밀도/재현율 곡선과 매우 비슷(그렇지만 다름)
   * 거짓 양성 비율(false positive rate, FPR)에 대한 진짜 양성 비율(true positive rate, TPR) 곡선
