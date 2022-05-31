@@ -595,12 +595,15 @@ fit_transform() (or fit() -> transform())
 * Ensemble 방법: Ensemble 학습 algorithm
 * Project 마지막에 다다르면 흔히 ensemble 방법을 사용하여 이미 만든 여러 예측기를 연결하여 더 좋은 예측기를 만듦 
 ### Voting Classifiers
+![Voting train](https://data-science-blog.com/wp-content/uploads/2017/12/ensemble-learning-machine-training-bagging-705x611.png)
+![Voting predict](https://data-science-blog.com/wp-content/uploads/2017/12/ensemble-learning-prediction-705x664.png)
 * hard voting(직접 투표): 각 분류기의 에측을 모아서 가장 많이 선택된 class를 예측. 다수결 투표
 * 다수결 투표 분류기가 ensemble에 포함된 개별 분류기 중 가장 뛰어난 것보다도 정확도가 높은 경우가 많음
 * Ensemble방법은 예측기가 가능한 한 서로 독립적일 대 최고의 성능 발휘. 다양한 분류기를 얻는 한가지 방법은 각기 른 algorithm으로 학습시키는 것임. 이렇게 하면 매우 다른 종류의 오차를 만들 가능성이 높기 때문에 ensemble model의 정확도를 향상함
 * sklearn.ensemble.VotingClassfier
 * Soft voting(간접 투표): 모든 분류기가 clas의 확률을 에측할 수 있으면 개별 분류기의 예측을 평균내어 확률이 가장 높은 class 예측. 확률이 높은 투표에 비중을 두기 때문에 hard voting보다 성능이 좋음
 ### Bagging and Pasting
+![Bagging](https://data-science-blog.com/wp-content/uploads/2017/12/ensemble-learning-machine-training-bagging-705x611.png)
 * 다양한 분류기를 만드는 다른 방법은 같은 algorithm을 사용하고 훈련set의 subset를 무작위로 구성하여 분류기를 각기 다르게 학습하는 것
 * Bagging(Bootstrap aggregation): 훈련set에 중복을 허용하여 sampling (통계학에서 중복을 허용한 resampling을 bootstrapping이라 함)
 * Pasting: 중복을 허용하기 않고 sampling
@@ -632,6 +635,7 @@ fit_transform() (or fit() -> transform())
 * Random Forest는 특성의 상대적 중요드를 측정하기 쉽다는 장점이 있음
 * feature_importance_
 ### Boosting
+![Boosting](https://data-science-blog.com/wp-content/uploads/2017/12/ensemble-learning-boosting-adaboost-705x479.png)
 * Boosting(원래 hypotheis boosting): 약한 학습기를 여러 개 연결하여 강한 학습기를 만드는 ensemble 방법
 * 앞의 model을 보완해 나가면서 일련의 예측기를 학습시키는 것
 * AdaBoost와 Gradiend Boosting이 가장 인기 있음
@@ -646,6 +650,7 @@ fit_transform() (or fit() -> transform())
 * sklearn.ensemble.GradientBoostingRegressor
 * 최적화된 gradient boost 구현으로 XGBoost python library가 유명
 ### Stacking
+![Stacking](https://data-science-blog.com/wp-content/uploads/2017/12/ensemble-learning-boosting-adaboost-705x479.png)
 * Stacking(Stacked generalization): Ensemble에 속한 모든 예측기의 예측을 취합하는 (hard voting 같은)간단한 함수를 사용하는 대신 취합하는 model을 훈련시킬 수 없을까? 라는 idea에서 출발
 * Blender(or Meta learner)
 * hold-out방식의 dataset를 사용해 훈련
