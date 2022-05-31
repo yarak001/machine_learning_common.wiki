@@ -650,7 +650,7 @@ fit_transform() (or fit() -> transform())
 * sklearn.ensemble.GradientBoostingRegressor
 * 최적화된 gradient boost 구현으로 XGBoost python library가 유명
 ### Stacking
-![Stacking](https://data-science-blog.com/wp-content/uploads/2017/12/ensemble-learning-boosting-adaboost-705x479.png)
+![Stacking](https://data-science-blog.com/wp-content/uploads/2017/12/ensemble-learning-stacking-559x705.png)
 * Stacking(Stacked generalization): Ensemble에 속한 모든 예측기의 예측을 취합하는 (hard voting 같은)간단한 함수를 사용하는 대신 취합하는 model을 훈련시킬 수 없을까? 라는 idea에서 출발
 * Blender(or Meta learner)
 * hold-out방식의 dataset를 사용해 훈련
