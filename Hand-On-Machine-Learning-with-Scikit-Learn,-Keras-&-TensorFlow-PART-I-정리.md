@@ -363,6 +363,8 @@ fit_transform() (or fit() -> transform())
   * 완벽한 분류기는 ROC의 AUC가 1이고, 완전한 random 분류기는 0.5
   * sklearn.metrics.roc_auc_score
 * 양성 class가 드물거나 거짓 음성보다 거짓 양성보다 거짓 양성이 더 중요할때 PR곡선 사용 그렇지 않으면 ROC곡선 사용
+* [ROC curve](https://angeloyeo.github.io/2020/08/05/ROC.html)
+* [ROC곡선 vs. PR곡선](https://nanunzoey.tistory.com/entry/ROC-%EA%B3%A1%EC%84%A0-vs-P-R-%EA%B3%A1%EC%84%A0)
 ### Multiclass Classification
 * 다중 분류기(multiclass classifier) or 다항 분류기(multinomial classifier): 둘 이상의 class 구분
 * 일부 algorithm은 여러 개의 class를 직접처리하지만 다른 algorithm은 이진 분류만 가능한 것이 있음
