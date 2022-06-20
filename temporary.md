@@ -7,7 +7,7 @@
   * [A Machine Learning Approach to Author Identification of Horror Novels from Text Snippets](https://towardsdatascience.com/a-machine-learning-approach-to-author-identification-of-horror-novels-from-text-snippets-3f1ef5dba634)
 * Clustering
   * [Deep neural network and model-based clustering technique for forensic electronic mail author attribution](https://link.springer.com/article/10.1007/s42452-020-04127-6)
-* outlier detection
+* Anomaly detection
   * [Unsupervised outlier detection in text corpus using Deep Learning](https://medium.datadriveninvestor.com/unsupervised-outlier-detection-in-text-corpus-using-deep-learning-41d4284a04c8)
   * [Anomaly detection in Tweets: Clustering & Proximity based approach](https://medium.com/swlh/anomaly-detection-in-tweets-clustering-proximity-based-approach-58f8c22eed1e)
   * [Robust Subspace Recovery Layer for Unsupervised Anomaly Detection](https://paperswithcode.com/paper/robust-subspace-recovery-layer-for)
