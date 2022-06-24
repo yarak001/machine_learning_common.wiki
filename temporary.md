@@ -12,3 +12,4 @@
   * [Anomaly detection in Tweets: Clustering & Proximity based approach](https://medium.com/swlh/anomaly-detection-in-tweets-clustering-proximity-based-approach-58f8c22eed1e)
   * [Robust Subspace Recovery Layer for Unsupervised Anomaly Detection](https://paperswithcode.com/paper/robust-subspace-recovery-layer-for)
   * [SVDD (Support Vector Data Description)](https://wikidocs.net/book/481)
+  * [Complete Guide to Anomaly Detection with AutoEncoders using Tensorflow](https://www.analyticsvidhya.com/blog/2022/01/complete-guide-to-anomaly-detection-with-autoencoders-using-tensorflow/)
