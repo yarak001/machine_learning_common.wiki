@@ -1,8 +1,3 @@
-![alt_text](images/image1.png "image_tooltip")
-
-
-
-
 # What is Macine Learning
 * Definitions
 	* Mitchell’s Machine Learning
