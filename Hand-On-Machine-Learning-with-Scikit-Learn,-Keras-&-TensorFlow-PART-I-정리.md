@@ -318,6 +318,7 @@ fit_transform() (or fit() -> transform())
 * 예제에서 정확도는 분류기 성능 측정 지표로 선호하지 않은 이유를 보여줌, 불균형한 data를 다룰 때 더욱 그러함
 #### Confusion Matrix
 ![confusion matrix](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdn%2Fc5YsnI%2FbtqKABCuN24%2FsG7TLX7uDlVVNs4kMh2ux0%2Fimg.jpg)
+![confusion matrix](https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Ft1.daumcdn.net%2Fcfile%2Ftistory%2F26420145590C1FA432)
 * sklearn.model_selection.cross_val_predict
   * 각 test fold에서 얻은 예측값 반한
 * 깨끗한 예측: model이 훈련동안 보지 못한 data에 대해 예측함
