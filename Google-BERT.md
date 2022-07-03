@@ -1,3 +1,5 @@
+# 순서: BERT 시작하기(Transformer, 이해, 활용) -> BERT 파생model(다른구조 및 학습방식에 의한 & 지식증류 기반에 의한) -> BERT 적용하기(Text 요약, 언어, Sentence, Domain, Video, BART)
+
 # 1. Transfomer
 * RNN과 LSTM은 다음 단어예측, 기계번역, text 생성등 순차적 task에 많이 사용
 * 장기 의존성 문제가 있음
