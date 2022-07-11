@@ -14,4 +14,4 @@
   * [SVDD (Support Vector Data Description)](https://wikidocs.net/book/481)
   * [Complete Guide to Anomaly Detection with AutoEncoders using Tensorflow](https://www.analyticsvidhya.com/blog/2022/01/complete-guide-to-anomaly-detection-with-autoencoders-using-tensorflow/)
   * [One-Class Classification Algorithms for Imbalanced Datasets](https://machinelearningmastery.com/one-class-classification-algorithms/)
-  * [](https://kh-kim.github.io/blog/2019/12/15/Autoencoder-based-anomaly-detection.html)
+  * [Autoencoder based Anomaly Detection](https://kh-kim.github.io/blog/2019/12/15/Autoencoder-based-anomaly-detection.html)
