@@ -1,3 +1,5 @@
+* etc
+  * https://www.itworld.co.kr/news/165685
 * keyword
   * authorship identification
   * authorship attribution
