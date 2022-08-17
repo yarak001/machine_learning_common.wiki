@@ -1,12 +1,12 @@
-* https://stackoverflow.com/questions/61445913/how-do-i-preprocess-and-tokenize-a-tensorflow-csvdataset-inside-the-map-method 
-* https://cs230.stanford.edu/blog/datapipeline/#building-a-text-data-pipeline
-* https://stackoverflow.com/questions/45828616/streaming-large-training-and-test-files-into-tensorflows-dnnclassifier
-* https://colab.research.google.com/github/tfindiamooc/tfindiamooc.github.io/blob/master/colabs/data.ipynb#scrollTo=x5z5B11UjDTd
-* https://stackoverflow.com/questions/63271897/splitting-tensorflow-dataset-created-with-make-csv-dataset-into-3-parts-x1-trai
-* https://stackoverflow.com/questions/65086908/how-to-convert-string-to-float32-in-tensorflow
-* https://stackoverflow.com/questions/61445913/how-do-i-preprocess-and-tokenize-a-tensorflow-csvdataset-inside-the-map-method
-* https://colab.research.google.com/github/rickiepark/python-machine-learning-book-3rd-edition/blob/master/ch16/ch16_part1.ipynb
-* https://stackoverflow.com/questions/62722416/plot-confusion-matrix-for-multilabel-classifcation-python
-* https://www.tensorflow.org/text
-* https://www.tensorflow.org/guide/keras/preprocessing_layers?hl=ko
-* https://github.com/tensorflow/text
+* [How do I preprocess and tokenize a TensorFlow CsvDataset inside the map method?](https://stackoverflow.com/questions/61445913/how-do-i-preprocess-and-tokenize-a-tensorflow-csvdataset-inside-the-map-method)
+* [Building a text data pipeline](https://cs230.stanford.edu/blog/datapipeline/#building-a-text-data-pipeline)
+* [Streaming large training and test files into Tensorflow's DNNClassifier](https://stackoverflow.com/questions/45828616/streaming-large-training-and-test-files-into-tensorflows-dnnclassifier)
+* [Consuming CSV data](https://colab.research.google.com/github/tfindiamooc/tfindiamooc.github.io/blob/master/colabs/data.ipynb#scrollTo=x5z5B11UjDTd)
+* [Splitting TensorFlow Dataset created with make_csv_dataset into 3 parts (X1_Train, X2_Train and Y_Train) for multi-input model](https://stackoverflow.com/questions/63271897/splitting-tensorflow-dataset-created-with-make-csv-dataset-into-3-parts-x1-trai)
+* [How to convert string to float32 in tensorflow](https://stackoverflow.com/questions/65086908/how-to-convert-string-to-float32-in-tensorflow)
+* [How do I preprocess and tokenize a TensorFlow CsvDataset inside the map method?](https://stackoverflow.com/questions/61445913/how-do-i-preprocess-and-tokenize-a-tensorflow-csvdataset-inside-the-map-method)
+* [16장 - 순환 신경망으로 순차 데이터 모델링 (1/2)](https://colab.research.google.com/github/rickiepark/python-machine-learning-book-3rd-edition/blob/master/ch16/ch16_part1.ipynb)
+* [Plot Confusion Matrix for multilabel Classifcation Python](https://stackoverflow.com/questions/62722416/plot-confusion-matrix-for-multilabel-classifcation-python)
+* [Text processing tools for TensorFlow](https://www.tensorflow.org/text)
+* [전처리 레이어 처리](https://www.tensorflow.org/guide/keras/preprocessing_layers?hl=ko)
+* [TensorFlow Text - Text processing in Tensorflow](https://github.com/tensorflow/text)
