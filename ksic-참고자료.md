@@ -10,3 +10,4 @@
 * [Text processing tools for TensorFlow](https://www.tensorflow.org/text)
 * [전처리 레이어 처리](https://www.tensorflow.org/guide/keras/preprocessing_layers?hl=ko)
 * [TensorFlow Text - Text processing in Tensorflow](https://github.com/tensorflow/text)
+* [You should try the new TensorFlow’s TextVectorization layer.](https://towardsdatascience.com/you-should-try-the-new-tensorflows-textvectorization-layer-a80b3c6b00ee)
