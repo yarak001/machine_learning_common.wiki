@@ -11,3 +11,4 @@
 * [전처리 레이어 처리](https://www.tensorflow.org/guide/keras/preprocessing_layers?hl=ko)
 * [TensorFlow Text - Text processing in Tensorflow](https://github.com/tensorflow/text)
 * [You should try the new TensorFlow’s TextVectorization layer.](https://towardsdatascience.com/you-should-try-the-new-tensorflows-textvectorization-layer-a80b3c6b00ee)
+* [머신러닝을 위한 데이터 사전 처리: 옵션 및 권장사항](https://cloud.google.com/architecture/data-preprocessing-for-ml-with-tf-transform-pt1?hl=ko#how_tftransform_works)
