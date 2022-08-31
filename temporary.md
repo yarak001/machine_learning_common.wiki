@@ -1,5 +1,6 @@
 * etc
   * https://www.itworld.co.kr/news/165685
+  * [[ML] How to encode categorical variables](https://techblog-history-younghunjo1.tistory.com/99)
 * keyword
   * authorship identification
   * authorship attribution
