@@ -1,6 +1,7 @@
 * etc
   * https://www.itworld.co.kr/news/165685
   * [[ML] How to encode categorical variables](https://techblog-history-younghunjo1.tistory.com/99)
+  * [Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml?hl=ko#training-serving_skew)
 * keyword
   * authorship identification
   * authorship attribution
