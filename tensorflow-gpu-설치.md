@@ -1,7 +1,6 @@
 * Windows
   1. GPU 확인
-    *   nvidia-smi --query | fgrep 'Product Name'
-
+    * nvidia-smi --query | fgrep 'Product Name'
   2. NVIDIA driver update
   3. [GPU compute capability 확인](https://developer.nvidia.com/cuda-gpus#collapse2)
   4. [GPU compute capability 호환 가능한 CUDA SDK 확인](https://en.wikipedia.org/wiki/CUDA)
