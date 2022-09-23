@@ -6,7 +6,7 @@
   4. [GPU compute capability 호환 가능한 CUDA SDK 확인](https://en.wikipedia.org/wiki/CUDA)
   5. [원하는 CUDA SDK 설치](https://developer.nvidia.com/cuda-toolkit-archive)
   6. [CUDA SDK에 맞는 cuDNN설치](https://developer.nvidia.com/rdp/cudnn-archive)
-    . 압축을 풀고 bin, lib, include file을 4번에서 설치한 CUDA SDK의 같은 directory에 복사
+    * 압축을 풀고 bin, lib, include file을 5번에서 설치한 CUDA SDK의 같은 directory에 복사
 * Linux
 
 `from tensorflow.python.client import device_lib`
