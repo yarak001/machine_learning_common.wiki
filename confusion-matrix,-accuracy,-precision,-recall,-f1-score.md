@@ -1,6 +1,6 @@
 # confusion matrix, accuracy, precision, recall, f1-score
 * confusion matrix
-  * ![confusion martrix](https://static.wixstatic.com/media/6f3565_48ca6fb7925d46608e4845254dd2bd65~mv2.png/v1/fill/w_740,h_698,al_c,q_95/6f3565_48ca6fb7925d46608e4845254dd2bd65~mv2.webp)
+  * ![confusion martrix](https://user-images.githubusercontent.com/35830287/211704072-4e297819-7254-4eae-acb2-9ddb4e5f717c.png)![image](https://camo.githubusercontent.com/7e9f283736b54e009e004e45af8c9eb21643069907600678b06648bfd98b4680/68747470733a2f2f696d67312e6461756d63646e2e6e65742f7468756d622f523132383078302f3f73636f64653d6d746973746f72793226666e616d653d687474707325334125324625324674312e6461756d63646e2e6e65742532466366696c65253246746973746f7279253246323634323031343535393043314641343332)
   * ![example](https://i.ibb.co/swZrksj/Screenshot-from-2020-06-17-14-13-01.png) 
     * Cat 
       * TP:10, FN:15, FP:13, TN:43
