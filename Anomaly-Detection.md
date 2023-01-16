@@ -36,25 +36,26 @@
         * 각 관측치의 이상치 score할당하는 방법에 대한 설명, threshold를 부여 방법에 대한 설명은 없음
         * 한 객체의 주변 data 밀도를 고려한 이상치 탐지 algorithm
         * 정상 객체는 주로 주변 data가 많이 존재하며, 불량 객체는 주로 단독으로 존재함을 가정
-        1. K-distance of object p
+        * 과정
+          1. K-distance of object p
             * 자기 자신(p)를 제외하고 k번째로 가까운 이웃과의 거리
-	2. K-distance neighborhood of object p (Nk(p))
+          2. K-distance neighborhood of object p (Nk(p))
             * k번째로 가까운 이웃과의 거리를 원으로 표현할 때, 원 안에 포함되는 모든 객체들의 수
-	3. Reachability Distance (Reachability distance k(p,o))
+          3. Reachability Distance (Reachability distance k(p,o))
             * o를 기준으로 k번재 가가운 이웃과의 거리(k-distance of o)와 o와 p사이 거리 간의 최대 값
             * Reachability-distance k(p,o) = max{K-distance of o, d(p,o)}
           4. Local reachability density of object p (lrdk(p))
             * 여러 reachability distance를 하나의 지표로 계산한 값
-	    * 자기 자신(p) 주변의 밀도가 높은 경우 -> 식의 분모가 작게 되어 lrdk(p)값이 커지게 됨 -> 정상
-	    * 자기 자신(p) 주변의 밀도가 낮은 경우 -> 식의 분모가 크게 되어 lrdk(p)값이 작아지게 됨 -> 불량
-	  5 .Local Outlier Factor of object p (lrdk(p))
-	    * 자기 자신(p)의 최종 Local Outlier Factor 값을 계산
-	* Issue
-	    K를 어떤 값으로 정할까?
-	    LOF가 어떤 값 보다 커야지 anomaly로 정의할까?(thresholding)
-	    한 dataset에 2.1의 LOF값을 가지는 관측치와 또 다른 dataset에서 2.1의 LOF값을 가지는 관측치는 모두 동일하게 anomaly인가?(혹은 모두 동일하게 정상인가?)
-	    계산복잡도
-	    고차원			
+            * 자기 자신(p) 주변의 밀도가 높은 경우 -> 식의 분모가 작게 되어 lrdk(p)값이 커지게 됨 -> 정상
+            * 자기 자신(p) 주변의 밀도가 낮은 경우 -> 식의 분모가 크게 되어 lrdk(p)값이 작아지게 됨 -> 불량
+          5. Local Outlier Factor of object p (lrdk(p))
+            * 자기 자신(p)의 최종 Local Outlier Factor 값을 계산
+       * Issue
+         * K를 어떤 값으로 정할까?
+	 * LOF가 어떤 값 보다 커야지 anomaly로 정의할까?(thresholding)
+	 * 한 dataset에 2.1의 LOF값을 가지는 관측치와 또 다른 dataset에서 2.1의 LOF값을 가지는 관측치는 모두 동일하게 anomaly인가?(혹은 모두 동일하게 정상인가?)
+	 * 계산복잡도
+	 * 고차원			
 					
   * Model 기반
     * Isolation Forest
