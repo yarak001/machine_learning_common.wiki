@@ -39,16 +39,16 @@
         * 과정
           1. K-distance of object p
             * 자기 자신(p)를 제외하고 k번째로 가까운 이웃과의 거리
-          2. K-distance neighborhood of object p (Nk(p))
+          2. K-distance neighborhood of object p (N<sub>k</sub>(p))
             * k번째로 가까운 이웃과의 거리를 원으로 표현할 때, 원 안에 포함되는 모든 객체들의 수
-          3. Reachability Distance (Reachability distance k(p,o))
+          3. Reachability Distance (Reachability distance<sub>k</sub>(p,o))
             * o를 기준으로 k번재 가가운 이웃과의 거리(k-distance of o)와 o와 p사이 거리 간의 최대 값
-            * Reachability-distance k(p,o) = max{K-distance of o, d(p,o)}
-          4. Local reachability density of object p (lrdk(p))
+            * Reachability-distance<sub>k</sub>(p,o) = max{K-distance of o, d(p,o)}
+          4. Local reachability density of object p: (lrd<sub>k</sub>(p))
             * 여러 reachability distance를 하나의 지표로 계산한 값
-            * 자기 자신(p) 주변의 밀도가 높은 경우 -> 식의 분모가 작게 되어 lrdk(p)값이 커지게 됨 -> 정상
-            * 자기 자신(p) 주변의 밀도가 낮은 경우 -> 식의 분모가 크게 되어 lrdk(p)값이 작아지게 됨 -> 불량
-          5. Local Outlier Factor of object p (lrdk(p))
+            * 자기 자신(p) 주변의 밀도가 높은 경우 -> 식의 분모가 작게 되어 lrd<sub>k</sub>(p)값이 커지게 됨 -> 정상
+            * 자기 자신(p) 주변의 밀도가 낮은 경우 -> 식의 분모가 크게 되어 lrd<sub>k</sub>(p)값이 작아지게 됨 -> 불량
+          5. Local Outlier Factor of object p (lrd<sub>k</sub>(p))
             * 자기 자신(p)의 최종 Local Outlier Factor 값을 계산
        * Issue
          * K를 어떤 값으로 정할까?
