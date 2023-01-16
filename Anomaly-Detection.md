@@ -69,3 +69,16 @@
     * 생성적 적대 신경망의 개념
     * AnoGAN
     * GANomaly
+
+
+***
+* reference
+  * [핵심 머신러닝](https://www.youtube.com/playlist?list=PLpIPLT0Pf7IoTxTCi2MEQ94MZnHaxrP0j)
+  * [Unsupervised outlier detection in text corpus using Deep Learning](https://medium.datadriveninvestor.com/unsupervised-outlier-detection-in-text-corpus-using-deep-learning-41d4284a04c8)
+  * [Anomaly detection in Tweets: Clustering & Proximity based approach](https://medium.com/swlh/anomaly-detection-in-tweets-clustering-proximity-based-approach-58f8c22eed1e)
+  * [Robust Subspace Recovery Layer for Unsupervised Anomaly Detection](https://paperswithcode.com/paper/robust-subspace-recovery-layer-for)
+  * [SVDD (Support Vector Data Description)](https://wikidocs.net/book/481)
+  * [Complete Guide to Anomaly Detection with AutoEncoders using Tensorflow](https://www.analyticsvidhya.com/blog/2022/01/complete-guide-to-anomaly-detection-with-autoencoders-using-tensorflow/)
+  * [One-Class Classification Algorithms for Imbalanced Datasets](https://machinelearningmastery.com/one-class-classification-algorithms/)
+  * [Autoencoder based Anomaly Detection](https://kh-kim.github.io/blog/2019/12/15/Autoencoder-based-anomaly-detection.html)
+  * [Autoencoder](https://www.tensorflow.org/tutorials/generative/autoencoder?hl=ko)
