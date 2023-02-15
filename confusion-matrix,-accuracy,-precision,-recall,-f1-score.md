@@ -34,5 +34,5 @@
       * class 불균형을 다룰 때 유용
 ***
 # 참고
-* https://www.numpyninja.com/post/recall-specificity-precison-f1-scores-and-accuracy
-* https://coding-chobo.tistory.com/86
+* [Performance Metrics](https://coding-chobo.tistory.com/86)
+* [이진 분류기 성능 평가방법 AUC(area under the ROC curve)의 이해](https://bskyvision.com/entry/%EC%9D%B4%EC%A7%84-%EB%B6%84%EB%A5%98%EA%B8%B0-%EC%84%B1%EB%8A%A5-%ED%8F%89%EA%B0%80%EB%B0%A9%EB%B2%95-AUCarea-under-the-ROC-curve%EC%9D%98-%EC%9D%B4%ED%95%B4)
